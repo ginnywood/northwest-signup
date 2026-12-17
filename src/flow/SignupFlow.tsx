@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { FlowStepper, STEPS } from "./FlowStepper"
 import { Freebies } from "./Freebies"
 import { Portal } from "@/portal/Portal"
+import { PASSWORD_RULES_ERROR, passwordRulesMet } from "./password"
 import { Header } from "./Header"
 import { OrderSummary } from "./OrderSummary"
 import { AccountStep } from "./steps/AccountStep"
@@ -43,8 +44,8 @@ function validate(step: number, d: FlowData): Errors {
     STEP_FIELDS[1].forEach((k) => need(k))
     if (d.phone && d.phone.replace(/\D/g, "").length !== 10) e.phone = "Type a 10-digit phone number"
     if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) e.email = "Type a correct email address"
-    if (d.password && d.password.length < 8) e.password = "Use 8 or more characters"
-    if (d.confirmPassword && d.confirmPassword !== d.password) e.confirmPassword = "The two passwords are not the same"
+    if (d.password && !passwordRulesMet("password", d.password, d.confirmPassword)) e.password = PASSWORD_RULES_ERROR
+    if (d.confirmPassword && !passwordRulesMet("confirmPassword", d.password, d.confirmPassword)) e.confirmPassword = PASSWORD_RULES_ERROR
   }
   if (step === 2) {
     STEP_FIELDS[2].forEach((k) => need(k))

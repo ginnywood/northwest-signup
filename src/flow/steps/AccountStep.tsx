@@ -1,14 +1,12 @@
 import { useState } from "react"
+import { Check, Circle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Combobox } from "@/components/ui/combobox"
 import { Field } from "../Field"
+import { PASSWORD_RULES, PASSWORD_RULES_ERROR, generatePassword } from "../password"
 import type { StepProps } from "../types"
-
-function generatePassword() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%"
-  return Array.from(crypto.getRandomValues(new Uint32Array(16)), (n) => chars[n % chars.length]).join("")
-}
+import { cn } from "@/lib/utils"
 
 const PHONE_COUNTRIES = [
   { value: "us", label: "🇺🇸 +1", keywords: ["United States", "USA"] },
@@ -25,11 +23,24 @@ export function formatPhone(value: string) {
 }
 
 export function AccountStep({ data, set, errors }: StepProps) {
-  const [showPassword, setShowPassword] = useState(false)
+  // The password shows by default. A rule turns red only after you leave its field with a value that breaks it
+  // (or after Continue). Until then the list is light grey, and each rule gets a check as you meet it.
+  const [showPassword, setShowPassword] = useState(true)
+  const [left, setLeft] = useState({ password: false, confirmPassword: false })
+  const ruleState = (r: (typeof PASSWORD_RULES)[number]) => {
+    if (r.met(data.password, data.confirmPassword)) return "met"
+    const value = r.field === "password" ? data.password : data.confirmPassword
+    const flagged = left[r.field] || errors[r.field] === PASSWORD_RULES_ERROR
+    return value && flagged ? "broken" : "todo"
+  }
+  const broken = (field: "password" | "confirmPassword") =>
+    PASSWORD_RULES.some((r) => r.field === field && ruleState(r) === "broken")
+  const requiredError = (field: "password" | "confirmPassword") =>
+    errors[field] && errors[field] !== PASSWORD_RULES_ERROR ? errors[field] : undefined
   const [phoneCountry, setPhoneCountry] = useState("us")
   return (
     <section>
-      <p className="-mt-4 mb-6 text-sm">We keep your data private</p>
+      <p className="-mt-4 mb-6 text-sm">We keep your data private.</p>
       <div className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="first" label="First name" error={errors.firstName}>
@@ -55,9 +66,19 @@ export function AccountStep({ data, set, errors }: StepProps) {
         <Field id="email" label="Email address" error={errors.email}>
           <Input id="email" type="email" className="h-10" autoComplete="email" value={data.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
         </Field>
-        <Field id="password" label="Password" error={errors.password}>
+        <Field id="password" label="Password" error={requiredError("password")}>
           <div className="flex">
-            <Input id="password" type={showPassword ? "text" : "password"} className="h-10 rounded-r-none" autoComplete="new-password" value={data.password} aria-invalid={!!errors.password} onChange={(e) => set("password", e.target.value)} />
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              className="h-10 rounded-r-none"
+              autoComplete="new-password"
+              aria-describedby="password-rules"
+              value={data.password}
+              aria-invalid={!!requiredError("password") || broken("password")}
+              onChange={(e) => set("password", e.target.value)}
+              onBlur={() => setLeft((l) => ({ ...l, password: true }))}
+            />
             <Button
               type="button"
               variant="outline"
@@ -75,8 +96,37 @@ export function AccountStep({ data, set, errors }: StepProps) {
             </Button>
           </div>
         </Field>
-        <Field id="confirm" label="Re-enter password" error={errors.confirmPassword}>
-          <Input id="confirm" type="password" className="h-10" autoComplete="new-password" value={data.confirmPassword} aria-invalid={!!errors.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} />
+        <Field id="confirm" label="Re-enter password">
+          <Input
+            id="confirm"
+            type={showPassword ? "text" : "password"}
+            className="h-10"
+            autoComplete="new-password"
+            aria-describedby="password-rules"
+            value={data.confirmPassword}
+            aria-invalid={!!requiredError("confirmPassword") || broken("confirmPassword")}
+            onChange={(e) => set("confirmPassword", e.target.value)}
+            onBlur={() => setLeft((l) => ({ ...l, confirmPassword: true }))}
+          />
+          {requiredError("confirmPassword") && <p className="text-destructive text-xs">{requiredError("confirmPassword")}</p>}
+          <ul id="password-rules" aria-label="Password rules" className="mt-1 grid gap-1 text-xs text-muted-foreground">
+            {PASSWORD_RULES.map((r) => {
+              const state = ruleState(r)
+              return (
+                <li key={r.id} className={cn("flex items-center gap-1.5", state === "broken" && "text-destructive")}>
+                  {state === "met" ? (
+                    <Check className="size-3.5 text-emerald-600" strokeWidth={3} />
+                  ) : state === "broken" ? (
+                    <X className="size-3.5" strokeWidth={3} />
+                  ) : (
+                    <Circle className="size-3.5" />
+                  )}
+                  {r.label}
+                  <span className="sr-only">{state === "met" ? "(done)" : state === "broken" ? "(not met)" : ""}</span>
+                </li>
+              )
+            })}
+          </ul>
         </Field>
       </div>
     </section>
