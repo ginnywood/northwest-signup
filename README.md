@@ -9,7 +9,7 @@ npm run dev
 ```
 
 ## Structure
-- `src/components/ui/`: stock shadcn/ui components (alert, badge, button, card, checkbox, command, input, label, popover, radio-group, separator, switch, table). Alert has an added `info` variant. `combobox.tsx` is the shadcn Combobox pattern (Popover + Command) used for every dropdown: focus it and type to open and filter. Add more with `npx shadcn@latest add <name>`.
+- `src/components/ui/`: stock shadcn/ui components (alert, badge, button, card, checkbox, command, input, label, popover, radio-group, separator, switch, table). Alert has an added `info` variant. `combobox.tsx` is the shadcn Combobox pattern (Popover + Command) used for every dropdown, with no search box: typing opens the menu and jumps to the first match, like a native select. Add more with `npx shadcn@latest add <name>`.
 - `src/components/reui/stepper.tsx`: stepper written to the ReUI Stepper API. To use the official file, run `npx shadcn@latest add @reui/stepper`. The import path and part names stay the same.
 - `src/flow/FlowStepper.tsx`: the 3-step nav. Every step is clickable. Moving forward checks each earlier step and stops at the first one with missing required fields, showing its errors. A check shows only when a step and the steps before it are complete.
 - `src/flow/SignupFlow.tsx`: step state, validation, layout
