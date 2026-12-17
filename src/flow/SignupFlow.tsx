@@ -63,11 +63,10 @@ function validate(step: number, d: FlowData): Errors {
 
 export function SignupFlow() {
   const [step, setStep] = useState(0)
-  // Open the page with #home in the address to skip the signup and land on the portal home with sample data.
-  const startOnHome = typeof window !== "undefined" && window.location.hash === "#home"
-  const [data, setData] = useState<FlowData>(startOnHome ? demoData : initialData)
+  const [data, setData] = useState<FlowData>(initialData)
   const [errors, setErrors] = useState<Errors>({})
-  const [submitted, setSubmitted] = useState(startOnHome)
+  // The portal shows the order just placed, or the sample company when you click the logo.
+  const [portalData, setPortalData] = useState<FlowData | null>(null)
 
   // Payment name copies the Account name until the person edits it on the Payment step.
   const MIRROR: Partial<Record<keyof FlowData, keyof FlowData>> = { firstName: "payFirstName", lastName: "payLastName" }
@@ -109,17 +108,18 @@ export function SignupFlow() {
     // Steps can be skipped with the stepper, so check all steps before the order goes through.
     const firstInvalid = valid.findIndex((v) => !v)
     if (firstInvalid !== -1) return goTo(firstInvalid, validate(firstInvalid, data))
-    setSubmitted(true)
+    setPortalData(data)
+    window.scrollTo({ top: 0 })
   }
 
   const StepComponent = STEP_COMPONENTS[step]
 
   // After "Place order", the person lands on the account portal home.
-  if (submitted) return <Portal data={data} />
+  if (portalData) return <Portal data={portalData} />
 
   return (
     <div className="min-h-screen">
-      <Header />
+      <Header onLogoClick={() => { setPortalData(demoData); window.scrollTo({ top: 0 }) }} />
       <FlowStepper current={step} valid={valid} onSelect={selectStep} />
       <main className="mx-auto grid max-w-6xl items-start gap-5 px-6 pb-24 lg:grid-cols-[1fr_340px]">
         <Card className="rounded-2xl border-0 shadow-none">

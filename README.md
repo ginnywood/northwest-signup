@@ -24,4 +24,4 @@ npm run dev
 - Step 4 (Payment) matches a screenshot of the live payment screen. Card marks use brand colors via `react-icons` (Simple Icons); swap in official network artwork for production.
 - Only Washington's filing fees ($200 standard / $300 expedited) were captured; other states reuse them as placeholders.
 - All copy is written to ASD-STE100 (Simplified Technical English) writing rules.
-- Nothing is submitted anywhere. "Place order" checks every step, opens the first step with missing data, and otherwise goes to the portal. Reload the page to start again. Add `#home` to the address (for example `http://localhost:5173/#home`) to skip the signup and open the portal home with sample data.
+- Nothing is submitted anywhere. "Place order" checks every step, opens the first step with missing data, and otherwise goes to the portal. Reload the page to start again. The app opens on the first signup step. Click the Northwest logo in the signup header to open the portal with a sample company (Conner the Plumber LLC).

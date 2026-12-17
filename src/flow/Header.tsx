@@ -1,11 +1,19 @@
 import logo from "@/assets/northwest-logo.svg"
 import { BRAND, SUPPORT_PHONE } from "@/data/config"
 
-export function Header() {
+// The logo opens the account portal with the sample company, so you can get to the portal at any time.
+export function Header({ onLogoClick }: { onLogoClick: () => void }) {
   return (
     <header className="border-b bg-muted/60">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-        <a href="https://www.northwestregisteredagent.com" aria-label={BRAND}>
+        <a
+          href="#"
+          aria-label={`${BRAND} account home`}
+          onClick={(e) => {
+            e.preventDefault()
+            onLogoClick()
+          }}
+        >
           <img src={logo} alt={BRAND} className="h-7 w-auto" />
         </a>
         <h1 className="hidden text-lg font-bold md:block">Start a new company</h1>

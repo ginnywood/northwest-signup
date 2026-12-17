@@ -76,7 +76,7 @@ export const initialData: FlowData = {
   contactZip: "",
 }
 
-// Sample order used when the page opens with #home (see SignupFlow).
+// Sample company shown in the portal when you click the Northwest logo during the signup.
 export const demoData: FlowData = {
   ...initialData,
   companyName: "Conner the Plumber",
