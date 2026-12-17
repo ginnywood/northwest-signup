@@ -5,6 +5,7 @@ import { BRAND } from "@/data/config"
 import { getState } from "@/data/states"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 import type { FlowData } from "@/flow/types"
 import { ChatPopup } from "./ChatPopup"
@@ -17,21 +18,35 @@ type Page = "home" | "orders"
 // with Mark (the assistant) in a popup instead of full screen.
 
 // "Account" opens Filing orders in this prototype (the live site has it in the Account menu).
-const NAV: { label: string; page?: Page; menu?: boolean }[] = [
+// "Services" opens a menu; its "Start a company" item goes back to the first signup step.
+const NAV: { label: string; page?: Page; menu?: boolean; services?: boolean }[] = [
   { label: "Home", page: "home" },
   { label: "Account", page: "orders", menu: true },
-  { label: "Services", menu: true },
+  { label: "Services", menu: true, services: true },
   { label: "Companies" },
   { label: "Documents" },
 ]
 
-function PortalNav({ initial, page, onNavigate }: { initial: string; page: Page; onNavigate: (p: Page) => void }) {
+function PortalNav({ initial, page, onNavigate, onStartCompany }: { initial: string; page: Page; onNavigate: (p: Page) => void; onStartCompany: () => void }) {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-20 max-w-6xl items-center gap-4 px-6">
         <a href="#" aria-label={BRAND}><img src={logo} alt={BRAND} className="h-6 w-auto" /></a>
         <nav className="hidden items-center gap-1 rounded-full bg-muted p-1 md:flex">
-          {NAV.map((n) => (
+          {NAV.map((n) =>
+            n.services ? (
+              <DropdownMenu key={n.label}>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap hover:bg-background/60 data-[state=open]:bg-background/60">
+                    {n.label}
+                    <ChevronDown className="size-4 text-muted-foreground" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="min-w-48">
+                  <DropdownMenuItem onSelect={onStartCompany}>Start a company</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
             <a
               key={n.label}
               href="#"
@@ -45,7 +60,8 @@ function PortalNav({ initial, page, onNavigate }: { initial: string; page: Page;
               {n.label}
               {n.menu && <ChevronDown className="size-4 text-muted-foreground" />}
             </a>
-          ))}
+            )
+          )}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-muted p-1 text-sm font-medium whitespace-nowrap">
           <a href="#" className="rounded-full px-4 py-2 hover:bg-background/60">Hire Us</a>
@@ -104,7 +120,7 @@ function SatisfactionBar() {
   )
 }
 
-export function Portal({ data }: { data: FlowData }) {
+export function Portal({ data, onStartCompany }: { data: FlowData; onStartCompany: () => void }) {
   const [page, setPage] = useState<Page>("home")
   const [chatOpen, setChatOpen] = useState(false)
   const navigate = (p: Page) => {
@@ -119,7 +135,7 @@ export function Portal({ data }: { data: FlowData }) {
   return (
     <div className="flex min-h-screen">
       <div className="flex min-w-0 flex-1 flex-col">
-        <PortalNav initial={initial} page={page} onNavigate={navigate} />
+        <PortalNav initial={initial} page={page} onNavigate={navigate} onStartCompany={onStartCompany} />
         <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-6 py-8 pb-24">
           {page === "orders" ? (
             <FilingOrders data={data} />

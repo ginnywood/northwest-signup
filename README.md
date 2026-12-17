@@ -9,13 +9,13 @@ npm run dev
 ```
 
 ## Structure
-- `src/components/ui/`: stock shadcn/ui components (alert, badge, button, card, checkbox, command, input, label, popover, radio-group, separator, switch, table). Alert has an added `info` variant. `combobox.tsx` is the shadcn Combobox pattern (Popover + Command) used for every dropdown, with no search box: typing opens the menu and jumps to the first match, like a native select. Add more with `npx shadcn@latest add <name>`.
+- `src/components/ui/`: stock shadcn/ui components (alert, badge, button, card, checkbox, command, dropdown-menu, input, label, popover, radio-group, separator, switch, table). Alert has an added `info` variant. `combobox.tsx` is the shadcn Combobox pattern (Popover + Command) used for every dropdown, with no search box: typing opens the menu and jumps to the first match, like a native select. Add more with `npx shadcn@latest add <name>`.
 - `src/components/reui/stepper.tsx`: stepper written to the ReUI Stepper API. To use the official file, run `npx shadcn@latest add @reui/stepper`. The import path and part names stay the same.
 - `src/flow/FlowStepper.tsx`: the 3-step nav. Every step is clickable. Moving forward checks each earlier step and stops at the first one with missing required fields, showing its errors. A check shows only when a step and the steps before it are complete.
 - `src/flow/SignupFlow.tsx`: step state, validation, layout
 - `src/flow/steps/*`: one file per step; `CompanySections.tsx` holds the name and EIN sections used on the first step
 - `src/flow/OrderSummary.tsx`: sticky summary with pricing logic
-- `src/portal/`: the account portal home shown after "Place order": success banner, nav, and Mark as a popup chat (`ChatPopup.tsx`), company details (`CompanyOverview.tsx`: business details, management type, members, registered agent), and Filing orders (`FilingOrders.tsx`), opened from "Order details" in the banner or from Account in the nav. The chat gives one fixed reply; it does not connect to the real assistant.
+- `src/portal/`: the account portal home shown after "Place order": success banner, nav, and Mark as a popup chat (`ChatPopup.tsx`), company details (`CompanyOverview.tsx`: business details, management type, members, registered agent), and Filing orders (`FilingOrders.tsx`), opened from "Order details" in the banner or from Account in the nav. Services > Start a company goes back to the first signup step. The chat gives one fixed reply; it does not connect to the real assistant.
 - `src/data/config.ts`: brand name, phone, prices, entity types, designators, EIN options
 - `src/data/states.ts`: jurisdictions + filing options
 

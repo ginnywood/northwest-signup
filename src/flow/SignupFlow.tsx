@@ -115,7 +115,16 @@ export function SignupFlow() {
   const StepComponent = STEP_COMPONENTS[step]
 
   // After "Place order", the person lands on the account portal home.
-  if (portalData) return <Portal data={portalData} />
+  // "Start a company" in the portal's Services menu: a fresh signup on the first step.
+  const startCompany = () => {
+    setPortalData(null)
+    setData(initialData)
+    setErrors({})
+    setStep(0)
+    window.scrollTo({ top: 0 })
+  }
+
+  if (portalData) return <Portal data={portalData} onStartCompany={startCompany} />
 
   return (
     <div className="min-h-screen">
