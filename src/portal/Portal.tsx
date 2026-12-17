@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Check, ChevronDown, Ellipsis, File, IndentIncrease, LayoutGrid, Plus, ThumbsDown, ThumbsUp } from "lucide-react"
+import { Check, ChevronDown, Ellipsis, ThumbsDown, ThumbsUp } from "lucide-react"
 import logo from "@/assets/northwest-logo.svg"
 import { BRAND } from "@/data/config"
 import { getState } from "@/data/states"
@@ -24,19 +24,6 @@ const NAV: { label: string; page?: Page; menu?: boolean }[] = [
   { label: "Companies" },
   { label: "Documents" },
 ]
-
-function Rail() {
-  const item = "grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-background hover:text-foreground"
-  return (
-    <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col items-center gap-2 border-r bg-muted/70 py-4">
-      <button className={item} aria-label="Expand menu"><IndentIncrease className="size-5" /></button>
-      <button className={item} aria-label="Apps"><LayoutGrid className="size-5" /></button>
-      <span className="my-1 h-px w-8 bg-border" />
-      <button className={cn(item, "bg-background text-foreground shadow-xs")} aria-label="Documents" aria-current="page"><File className="size-5" /></button>
-      <button className={item} aria-label="New"><Plus className="size-5" /></button>
-    </aside>
-  )
-}
 
 function PortalNav({ initial, page, onNavigate }: { initial: string; page: Page; onNavigate: (p: Page) => void }) {
   return (
@@ -131,7 +118,6 @@ export function Portal({ data }: { data: FlowData }) {
 
   return (
     <div className="flex min-h-screen">
-      <Rail />
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalNav initial={initial} page={page} onNavigate={navigate} />
         <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-6 py-8 pb-24">
