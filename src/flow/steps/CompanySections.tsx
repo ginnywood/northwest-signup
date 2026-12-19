@@ -98,7 +98,7 @@ export function EinSection({ data, set, errors }: StepProps) {
           {!combo && <Badge className="bg-success text-foreground">Recommended</Badge>}
         </Label>
         {combo ? (
-          <p className="mt-1 pl-7 text-xs text-muted-foreground">Required for federal taxes, employers, and opening a business bank account.</p>
+          <p className="mt-1 pl-7 text-xs text-muted-foreground">Required for federal taxes, employers, and opening a business bank account</p>
         ) : (
           <p className="mt-2 text-sm">
             We get an EIN (Employer Identification Number) for you. Required for federal taxes, employers, and opening a business bank account.
@@ -111,7 +111,7 @@ export function EinSection({ data, set, errors }: StepProps) {
           onValueChange={(v) => set("einOption", v as "ssn" | "no-ssn")}
         >
           {combo ? EIN_OPTIONS.map((o) => (
-            <OptionRow key={o.value} id={`ein-${o.value}`} value={o.value} title={o.label} price={usd(o.price)} />
+            <OptionRow key={o.value} id={`ein-${o.value}`} value={o.value} title={o.short} price={usd(o.price)} />
           )) : EIN_OPTIONS.map((o) => (
             <Label key={o.value} htmlFor={`ein-${o.value}`} className="flex cursor-pointer items-center gap-3 font-normal">
               <RadioGroupItem id={`ein-${o.value}`} value={o.value} />

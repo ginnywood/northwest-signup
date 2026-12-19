@@ -11,7 +11,7 @@ import { getState } from "@/data/states"
 import type { FlowData } from "@/flow/types"
 
 // Company details on the portal home, filled from the signup.
-// Industry is not asked in the signup, so it shows "Not set" until the person edits it.
+// Industry is not asked in the signup, so it shows an "Add" action until the person adds it.
 
 const MANAGEMENT = [
   { value: "member", title: "Member managed", text: "The owners (members) run the daily operations of the business.", popular: true },
@@ -69,7 +69,9 @@ export function CompanyOverview({ data }: { data: FlowData }) {
             </div>
             <div>
               <dt className="font-semibold">Industry</dt>
-              <EditableValue label="industry">Not set</EditableValue>
+              <dd className="mt-1">
+                <button className="text-link h-7 cursor-pointer" aria-label="Add industry">Add</button>
+              </dd>
             </div>
           </dl>
         </section>

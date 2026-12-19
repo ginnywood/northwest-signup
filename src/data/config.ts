@@ -17,6 +17,6 @@ export const DESIGNATORS: Record<EntityType, { value: string; mostCommon?: boole
 }
 
 export const EIN_OPTIONS = [
-  { value: "ssn", label: "I have a U.S. Social Security number (SSN)", price: 50 },
-  { value: "no-ssn", label: "I do not have a U.S. Social Security number (SSN)", price: 200 },
+  { value: "ssn", label: "I have a U.S. Social Security number (SSN)", short: "I have a Social Security number", price: 50 },
+  { value: "no-ssn", label: "I do not have a U.S. Social Security number (SSN)", short: "I do not have a Social Security number", price: 200 },
 ] as const
