@@ -9,8 +9,6 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { getState } from "@/data/states"
-import { DESIGNATORS } from "@/data/config"
-import { Combobox } from "@/components/ui/combobox"
 import type { FlowData } from "@/flow/types"
 
 // Company details on the portal home, filled from the signup.
@@ -52,9 +50,7 @@ function SectionHeading({ children, required }: { children: ReactNode; required?
   )
 }
 
-type OverviewProps = { data: FlowData; designator: string; onDesignatorChange: (v: string) => void }
-
-export function CompanyOverview({ data, designator, onDesignatorChange }: OverviewProps) {
+export function CompanyOverview({ data }: { data: FlowData }) {
   const [management, setManagement] = useState("member")
   const [members, setMembers] = useState<Member[]>([
     { id: 1, name: `${data.firstName} ${data.lastName}`.trim() || "You", type: "Individual" },
@@ -72,24 +68,7 @@ export function CompanyOverview({ data, designator, onDesignatorChange }: Overvi
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-semibold">Company name</dt>
-              <EditableValue label="company name">{`${data.companyName.trim()} ${designator}`}</EditableValue>
-            </div>
-            <div>
-              <dt className="font-semibold">
-                <label htmlFor="portal-designator">Designator</label>
-              </dt>
-              <dd className="mt-1 max-w-xs">
-                <Combobox
-                  id="portal-designator"
-                  value={designator}
-                  onValueChange={onDesignatorChange}
-                  options={DESIGNATORS[data.entityType].map((d) => ({
-                    value: d.value,
-                    label: d.value,
-                    suffix: d.mostCommon ? <span className="text-[10px] font-semibold tracking-wide text-muted-foreground">Most popular</span> : undefined,
-                  }))}
-                />
-              </dd>
+              <EditableValue label="company name">{`${data.companyName.trim()} ${data.designator}`}</EditableValue>
             </div>
             <div>
               <dt className="font-semibold">Industry</dt>

@@ -129,9 +129,7 @@ export function Portal({ data, onStartCompany, settings }: { data: FlowData; onS
   }
   const firstName = data.firstName.trim() || "there"
   const initial = (data.firstName.trim()[0] ?? "G").toUpperCase()
-  // The designator is chosen here in the portal (onboarding), starting from the default for the company type.
-  const [designator, setDesignator] = useState(data.designator)
-  const business = `${data.companyName.trim()} ${designator}`.trim()
+  const business = `${data.companyName.trim()} ${data.designator}`.trim()
   const state = getState(data.stateCode)
 
   return (
@@ -140,7 +138,7 @@ export function Portal({ data, onStartCompany, settings }: { data: FlowData; onS
         <PortalNav initial={initial} page={page} onNavigate={navigate} onStartCompany={onStartCompany} />
         <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-6 py-8 pb-24">
           {page === "orders" ? (
-            <FilingOrders data={{ ...data, designator }} />
+            <FilingOrders data={data} />
           ) : (
             <>
           <h1 className="text-3xl font-bold tracking-tight">Home</h1>
@@ -161,7 +159,7 @@ export function Portal({ data, onStartCompany, settings }: { data: FlowData; onS
                 </a>
               </AlertDescription>
             </Alert>
-          <CompanyOverview data={data} designator={designator} onDesignatorChange={setDesignator} />
+          <CompanyOverview data={data} />
             </>
           )}
         </main>

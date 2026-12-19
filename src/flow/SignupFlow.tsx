@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from "react"
+import { useEffect, useRef, useState, type ReactElement } from "react"
 import { MessageSquare } from "lucide-react"
 import { Portal } from "@/portal/Portal"
 import { FAB_CLASS, PrototypeSettings } from "@/prototype/PrototypeSettings"
@@ -81,6 +81,14 @@ export function SignupFlow() {
   const separateFiling = hasFilingStep(variant)
   const check = (i: number) => validate(steps[i].id, data, separateFiling)
 
+  // Combo checks EIN filing by default: once per signup, the first time Combo is on.
+  const einDefaulted = useRef(false)
+  useEffect(() => {
+    if (variant !== "combo" || einDefaulted.current) return
+    einDefaulted.current = true
+    setData((d) => (d.einEnabled ? d : { ...d, einEnabled: true, einOption: "ssn" }))
+  }, [variant, data])
+
   // Styles have different numbers of steps: keep the current step in range after a style change.
   useEffect(() => {
     if (step > steps.length - 1) setStep(steps.length - 1)
@@ -142,6 +150,7 @@ export function SignupFlow() {
   // "Start a company" in the portal's Services menu: a fresh signup on the first step.
   const startCompany = () => {
     setPortalData(null)
+    einDefaulted.current = false
     setData(initialData)
     setErrors({})
     setStep(0)

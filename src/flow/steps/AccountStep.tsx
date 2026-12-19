@@ -39,10 +39,14 @@ export function AccountStep({ data, set, errors }: StepProps) {
   const requiredError = (field: "password" | "confirmPassword") =>
     errors[field] && errors[field] !== PASSWORD_RULES_ERROR ? errors[field] : undefined
   const [phoneCountry, setPhoneCountry] = useState("us")
-  const floating = usesFloatingLabels(useVariant())
+  const variant = useVariant()
+  // Combo: the phone country selector and the Generate/Show button sit inside their fields on the right,
+  // there is no privacy line, and the password rules show only once you start typing a password.
+  const combo = variant === "combo"
+  const floating = usesFloatingLabels(variant) || combo
   return (
     <section>
-      <p className="-mt-4 mb-6 text-sm">We keep your data private.</p>
+      {!combo && <p className="-mt-4 mb-6 text-sm">We keep your data private.</p>}
       <div className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="first" label="First name" error={errors.firstName}>
@@ -54,7 +58,7 @@ export function AccountStep({ data, set, errors }: StepProps) {
         </div>
         <Field id="phone" label="Phone number" error={errors.phone}>
           {floating ? (
-            // Apple and Shopify style: the number first, with the country selector inside the field on the right.
+            // Apple, Shopify and Combo: the number first, with the country selector inside the field on the right.
             <div className="relative">
               <Input id="phone" type="tel" className="h-10 pr-28" autoComplete="tel-national" value={data.phone} aria-invalid={!!errors.phone} placeholder="(555) 555-5555" onChange={(e) => set("phone", formatPhone(e.target.value))} />
               <div className="absolute inset-y-1 right-1 [&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:pt-0! [&_[role=combobox]]:shadow-none">
@@ -79,11 +83,11 @@ export function AccountStep({ data, set, errors }: StepProps) {
           <Input id="email" type="email" className="h-10" autoComplete="email" value={data.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
         </Field>
         <Field id="password" label="Password" error={requiredError("password")}>
-          <div className="flex">
+          <div className={combo ? "relative" : "flex"}>
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
-              className="h-10 rounded-r-none"
+              className={combo ? "h-10 pr-24" : "h-10 rounded-r-none"}
               autoComplete="new-password"
               aria-describedby="password-rules"
               value={data.password}
@@ -93,8 +97,8 @@ export function AccountStep({ data, set, errors }: StepProps) {
             />
             <Button
               type="button"
-              variant="outline"
-              className="h-10 w-28 rounded-l-none border-l-0 text-xs"
+              variant={combo ? "ghost" : "outline"}
+              className={combo ? "absolute inset-y-1 right-1 h-auto! px-3 text-xs" : "h-10 w-28 rounded-l-none border-l-0 text-xs"}
               aria-pressed={data.password ? showPassword : undefined}
               onClick={() => {
                 if (data.password) return setShowPassword((s) => !s)
@@ -121,6 +125,7 @@ export function AccountStep({ data, set, errors }: StepProps) {
             onBlur={() => setLeft((l) => ({ ...l, confirmPassword: true }))}
           />
           {requiredError("confirmPassword") && <p className="text-destructive text-xs">{requiredError("confirmPassword")}</p>}
+          {(!combo || data.password) && (
           <ul id="password-rules" aria-label="Password rules" className="mt-1 grid gap-1 text-xs text-muted-foreground">
             {PASSWORD_RULES.map((r) => {
               const state = ruleState(r)
@@ -139,6 +144,7 @@ export function AccountStep({ data, set, errors }: StepProps) {
               )
             })}
           </ul>
+          )}
         </Field>
       </div>
     </section>

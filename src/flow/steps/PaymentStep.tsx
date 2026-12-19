@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { Lock } from "lucide-react"
 import { STATES } from "@/data/states"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -61,12 +62,43 @@ function SecureBadge() {
   )
 }
 
+// Combo: one "Name on card" field. It splits into first and last name at the first space,
+// so validation and the Account-name copy keep working.
+function NameOnCard({ data, set, errors }: StepProps) {
+  const joined = [data.payFirstName, data.payLastName].filter(Boolean).join(" ")
+  const [raw, setRaw] = useState(joined)
+  useEffect(() => {
+    if (raw.trim().replace(/\s+/g, " ") !== joined) setRaw(joined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [joined])
+  const error = errors.payFirstName || errors.payLastName ? "Enter the name on the card" : undefined
+  return (
+    <Field id="cardName" label="Name on card" error={error}>
+      <Input
+        id="cardName"
+        className="h-10"
+        autoComplete="cc-name"
+        value={raw}
+        aria-invalid={!!error}
+        onChange={(e) => {
+          const v = e.target.value
+          setRaw(v)
+          const [, first = "", last = ""] = v.trim().match(/^(\S*)\s*(.*)$/) ?? []
+          set("payFirstName", first)
+          set("payLastName", last)
+        }}
+      />
+    </Field>
+  )
+}
+
 export function PaymentStep(props: StepProps) {
   const { data, set, errors } = props
   const variant = useVariant()
   const shopify = variant === "shopify"
-  // Apple and Shopify put the card number on its own line, with expiration and security code below it.
-  const stacked = usesFloatingLabels(variant)
+  const combo = variant === "combo"
+  // Apple, Shopify and Combo (narrow column) put the card number on its own line, with expiration and security code below it.
+  const stacked = usesFloatingLabels(variant) || variant === "combo"
   const pair = shopify ? "grid gap-3 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2"
   return (
     <div className={shopify ? "grid gap-6" : "grid gap-8"}>
@@ -78,6 +110,7 @@ export function PaymentStep(props: StepProps) {
       )}
 
       <NestBox title={shopify ? "Credit card" : "Card"} aside={shopify ? <CardLogos /> : undefined}>
+          {!combo && (
           <div className={pair}>
             <Field id="payFirst" label="First name" error={errors.payFirstName}>
               <Input id="payFirst" className="h-10" placeholder="Jane" autoComplete="cc-given-name" value={data.payFirstName} aria-invalid={!!errors.payFirstName} onChange={(e) => set("payFirstName", e.target.value)} />
@@ -86,6 +119,7 @@ export function PaymentStep(props: StepProps) {
               <Input id="payLast" className="h-10" placeholder="Doe" autoComplete="cc-family-name" value={data.payLastName} aria-invalid={!!errors.payLastName} onChange={(e) => set("payLastName", e.target.value)} />
             </Field>
           </div>
+          )}
 
           <div className={stacked ? pair : "grid gap-4 sm:grid-cols-[1fr_7.5rem_6.5rem]"}>
           <Field id="cardNumber" label="Card number" error={errors.cardNumber} className={cn(stacked && "sm:col-span-2")}>
@@ -110,8 +144,32 @@ export function PaymentStep(props: StepProps) {
               <Input id="cardCvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" maxLength={4} className="h-10" value={data.cardCvc} aria-invalid={!!errors.cardCvc} onChange={(e) => set("cardCvc", e.target.value.replace(/\D/g, ""))} />
             </Field>
           </div>
+          {combo && <NameOnCard {...props} />}
       </NestBox>
 
+      {combo ? (
+        // Combo: country first, then address, apartment, and city, state and ZIP on one row.
+        <NestBox title="Billing address">
+          <Field id="country" label="Country/Region">
+            <Combobox id="country" value={data.billingCountry} onValueChange={(v) => set("billingCountry", v)} options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))} />
+          </Field>
+          <Field id="addr" label="Address" error={errors.billingAddress}>
+            <Input id="addr" className="h-10" autoComplete="address-line1" value={data.billingAddress} aria-invalid={!!errors.billingAddress} onChange={(e) => set("billingAddress", e.target.value)} />
+          </Field>
+          <Input aria-label="Apartment, suite, etc. (optional)" className="-mt-2 h-10" placeholder="Apartment, suite, etc. (optional)" autoComplete="address-line2" value={data.billingAddress2} onChange={(e) => set("billingAddress2", e.target.value)} />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field id="city" label="City" error={errors.billingCity}>
+              <Input id="city" className="h-10" autoComplete="address-level2" value={data.billingCity} aria-invalid={!!errors.billingCity} onChange={(e) => set("billingCity", e.target.value)} />
+            </Field>
+            <Field id="bstate" label="State" error={errors.billingState}>
+              <Combobox id="bstate" value={data.billingState} onValueChange={(v) => set("billingState", v)} options={STATES.map((s) => ({ value: s.code, label: s.name }))} placeholder="Select" aria-invalid={!!errors.billingState} />
+            </Field>
+            <Field id="zip" label="ZIP code" error={errors.billingZip}>
+              <Input id="zip" className="h-10" autoComplete="postal-code" value={data.billingZip} aria-invalid={!!errors.billingZip} onChange={(e) => set("billingZip", e.target.value)} />
+            </Field>
+          </div>
+        </NestBox>
+      ) : (
       <NestBox title="Billing address">
           <Field id="addr" label="Street address" error={errors.billingAddress}>
             <Input id="addr" className="h-10" placeholder="123 Main St" autoComplete="address-line1" value={data.billingAddress} aria-invalid={!!errors.billingAddress} onChange={(e) => set("billingAddress", e.target.value)} />
@@ -132,6 +190,7 @@ export function PaymentStep(props: StepProps) {
             </Field>
           </div>
       </NestBox>
+      )}
 
       <section>
         <Label htmlFor="differentContact" className="flex cursor-pointer items-center gap-3 font-normal">
