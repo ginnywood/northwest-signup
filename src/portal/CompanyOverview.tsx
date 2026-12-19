@@ -58,8 +58,8 @@ export function CompanyOverview({ data }: { data: FlowData }) {
   const agent = AGENT_ADDRESS[data.stateCode]
 
   return (
-    <Card className="rounded-2xl border-0 shadow-none">
-      <CardContent className="grid gap-8 px-6 sm:px-8">
+    <Card className="rounded-none border-0 bg-transparent py-2 shadow-none">
+      <CardContent className="grid gap-8 px-0">
         <section>
           <SectionHeading>Business details</SectionHeading>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">

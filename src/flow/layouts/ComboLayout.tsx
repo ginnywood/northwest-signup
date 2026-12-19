@@ -36,14 +36,14 @@ export function ComboLayout({ steps, step, data, set, errors, valid, isLast, onC
     <div className="min-h-screen [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none">
       <Header onLogoClick={onLogoClick} compact minimal />
       <main className="mx-auto max-w-[640px] px-6 pt-4 pb-24">
-        <div className="px-6 sm:px-8">
+        <div>
           <h1 className="text-2xl font-bold tracking-tight">Your new company</h1>
           <DotStepper steps={steps} step={step} valid={valid} selectStep={selectStep} />
         </div>
         {(() => {
           const { id, title, Component } = steps[step]
           return (
-            <section key={id} className="mt-3 rounded-2xl bg-card px-6 pt-6 pb-8 sm:px-8" aria-labelledby={`combo-${id}`}>
+            <section key={id} className="mt-8" aria-labelledby={`combo-${id}`}>
               <h2 id={`combo-${id}`} className="mb-6 text-xl font-bold tracking-tight">{title}</h2>
               <Component data={data} set={set} errors={errors} />
               <CollapsibleSummary data={data} className="mt-8" />
