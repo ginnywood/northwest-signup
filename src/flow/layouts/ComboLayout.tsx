@@ -7,7 +7,16 @@ import type { LayoutProps } from "./types"
 import type { FlowData } from "../types"
 import { getState } from "@/data/states"
 
-// The Filing step is titled with the state, such as "Washington filing".
+// Page title for each step. There are no section subtitles in Combo.
+function pageTitle(id: string, data: FlowData) {
+  const state = getState(data.stateCode)
+  if (id === "company") return "Start a company"
+  if (id === "account") return "Create account"
+  if (id === "filing") return state ? `File in ${state.name}` : "File"
+  return "Check out"
+}
+
+// Step names for the Continue button. The Filing step uses the state, such as "Washington filing".
 function stepTitle(steps: LayoutProps["steps"], i: number, data: FlowData) {
   const s = steps[i]
   const state = getState(data.stateCode)
@@ -19,17 +28,15 @@ function stepTitle(steps: LayoutProps["steps"], i: number, data: FlowData) {
 // at the end of the section (Apple treatment). Back (tertiary) is on the left, the primary button on the right.
 export function ComboLayout({ steps, step, data, set, errors, isLast, onContinue, onBack, onLogoClick }: LayoutProps) {
   return (
-    <div className="min-h-screen bg-white [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none">
+    <div className="min-h-screen bg-white [&_[data-slot=input]]:border-border/50 [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border/50 [&_[role=combobox]]:shadow-none">
       <Header onLogoClick={onLogoClick} compact minimal />
       <main className="mx-auto max-w-[576px] px-6 pt-4 pb-24">
-        <h1 className="text-[1.65rem] font-bold tracking-tight">Start a company</h1>
         {(() => {
           const { id, Component } = steps[step]
-          const title = stepTitle(steps, step, data)
           const next = step + 1 < steps.length ? stepTitle(steps, step + 1, data) : ""
           return (
-            <section key={id} className="mt-8" aria-labelledby={`combo-${id}`}>
-              <h2 id={`combo-${id}`} className="mb-6 text-xl font-bold tracking-tight">{title}</h2>
+            <section key={id} aria-labelledby={`combo-${id}`}>
+              <h1 id={`combo-${id}`} className="mb-8 text-[1.65rem] font-bold tracking-tight">{pageTitle(steps[step].id, data)}</h1>
               <Component data={data} set={set} errors={errors} />
               <CollapsibleSummary data={data} className="mt-8" />
               <div className="mt-6 flex items-center justify-between gap-4">

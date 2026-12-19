@@ -3,7 +3,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { VARIANTS, type Variant } from "./variant"
+import { useEffect } from "react"
+import { useStoredFlag, VARIANTS, type Variant } from "./variant"
 
 // Shared look for the floating buttons in the lower-right corner (Ask Mark and Prototype settings).
 export const FAB_CLASS =
@@ -12,7 +13,20 @@ export const FAB_CLASS =
 type Props = { variant: Variant; onChange: (v: Variant) => void; fill: boolean; onFillChange: (on: boolean) => void }
 
 // Floating "Prototype" button: "Fill form", then which checkout style the signup uses.
+// Hidden by default so the prototype looks like the real product. Ctrl+Option+P (Ctrl+Alt+P) shows or hides it.
 export function PrototypeSettings({ variant, onChange, fill, onFillChange }: Props) {
+  const [shown, setShown] = useStoredFlag("nw-prototype-shown")
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.altKey && e.code === "KeyP") {
+        e.preventDefault()
+        setShown(!shown)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [shown, setShown])
+  if (!shown) return null
   return (
     <Popover>
       <PopoverTrigger asChild>

@@ -14,12 +14,12 @@ export function FormationStep({ data, set, errors }: StepProps) {
   const combo = useVariant() === "combo"
   const row = combo ? "grid gap-5" : "grid gap-4 sm:grid-cols-2"
   return (
-    <div className="grid gap-6">
+    <div className={combo ? "grid gap-5" : "grid gap-6"}>
       <div className={combo ? "grid gap-4 sm:grid-cols-[1fr_auto]" : row}>
-        <Field id="company" label="Company name" error={errors.companyName}>
+        <Field id="company" label={combo ? "Name" : "Company name"} error={errors.companyName}>
           <Input id="company" className="h-10" value={data.companyName} aria-invalid={!!errors.companyName} onChange={(e) => set("companyName", e.target.value)} />
         </Field>
-        <Field id="entity" label="Company type">
+        <Field id="entity" label={combo ? "Type" : "Company type"}>
           <Combobox
             id="entity"
             value={data.entityType}

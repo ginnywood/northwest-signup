@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils"
 import { MessageSquare, Phone } from "lucide-react"
 import { SUPPORT_PHONE } from "@/data/config"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -8,7 +9,7 @@ export function HelpMenu() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className={FAB_CLASS}>
+        <button className={cn(FAB_CLASS, "border-0")}>
           <MessageSquare className="size-5 fill-current" /> Help
         </button>
       </PopoverTrigger>

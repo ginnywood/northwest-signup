@@ -133,7 +133,7 @@ export function AccountStep({ data, set, errors }: StepProps) {
             onBlur={() => setLeft((l) => ({ ...l, confirmPassword: true }))}
           />
           {requiredError("confirmPassword") && <p className="text-destructive text-xs">{requiredError("confirmPassword")}</p>}
-          {(!combo || data.password) && (
+          {(!combo || (data.password && !PASSWORD_RULES.every((r) => ruleState(r) === "met"))) && (
           <ul id="password-rules" aria-label="Password rules" className="mt-1 grid gap-1 text-xs text-muted-foreground">
             {PASSWORD_RULES.map((r) => {
               const state = ruleState(r)

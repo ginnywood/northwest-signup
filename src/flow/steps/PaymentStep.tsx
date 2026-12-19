@@ -121,7 +121,7 @@ export function PaymentStep(props: StepProps) {
           </div>
           )}
 
-          <div className={stacked ? pair : "grid gap-4 sm:grid-cols-[1fr_7.5rem_6.5rem]"}>
+          <div className={combo ? "grid gap-x-4 gap-y-5 sm:grid-cols-2" : stacked ? pair : "grid gap-4 sm:grid-cols-[1fr_7.5rem_6.5rem]"}>
           <Field id="cardNumber" label="Card number" error={errors.cardNumber} className={cn(stacked && "sm:col-span-2")}>
             <div className="relative">
               <Input

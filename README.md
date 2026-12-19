@@ -20,7 +20,9 @@ npm run dev
 - `src/data/states.ts`: jurisdictions + filing options
 
 ## Prototype settings
-The **Prototype** button next to **Ask Mark** (lower right) switches the signup between four checkout styles. The choice is kept in this browser.
+The **Prototype** button (lower right) switches the signup between five checkout styles. The choice is kept in this browser.
+
+The button is hidden by default so the prototype looks like the real product. Press **Ctrl+Option+P** (Ctrl+Alt+P on Windows) to show or hide it.
 
 **Fill form** (top of Prototype settings) fills the empty fields on each screen with sample info (`src/prototype/sampleFill.ts`), so you can click straight through. Fields you typed are left as they are.
 - **Northwest**: the stepper, with the order summary and buttons on the right.
