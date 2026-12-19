@@ -16,12 +16,6 @@ function pageTitle(id: string, data: FlowData) {
   return "Check out"
 }
 
-// Step names for the Continue button. The Filing step uses the state, such as "Washington filing".
-function stepTitle(steps: LayoutProps["steps"], i: number, data: FlowData) {
-  const s = steps[i]
-  const state = getState(data.stateCode)
-  return s.id === "filing" && state ? `${state.name} filing` : s.title
-}
 
 // Combo style: one section at a time (no previews of the other steps), no stepper,
 // lighter field borders without shadows, and one narrow centered column. The order summary is collapsed
@@ -33,7 +27,6 @@ export function ComboLayout({ steps, step, data, set, errors, isLast, onContinue
       <main className="mx-auto max-w-[576px] px-6 pt-4 pb-24">
         {(() => {
           const { id, Component } = steps[step]
-          const next = step + 1 < steps.length ? stepTitle(steps, step + 1, data) : ""
           return (
             <section key={id} aria-labelledby={`combo-${id}`}>
               <h1 id={`combo-${id}`} className="mb-8 text-[1.65rem] font-bold tracking-tight">{pageTitle(steps[step].id, data)}</h1>
@@ -47,7 +40,7 @@ export function ComboLayout({ steps, step, data, set, errors, isLast, onContinue
                   </Button>
                 ) : <span />}
                 <Button size="lg" className="h-11 w-fit px-6 font-semibold" onClick={onContinue}>
-                  {isLast ? "Place order" : `Continue to ${steps[step + 1].id === "filing" && next !== "Filing" ? next : next.toLowerCase()}`}
+                  {isLast ? "Place order" : "Continue"}
                 </Button>
               </div>
               {isLast && <TermsNote short className="mt-6 text-center" />}

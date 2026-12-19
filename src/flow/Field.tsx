@@ -40,7 +40,7 @@ export function Field({ id, label, error, children, className }: { id?: string; 
   }
   return (
     <div className={cn("grid content-start gap-2", className)}>
-      <Label htmlFor={id} className="font-semibold">{label}</Label>
+      <Label htmlFor={id} className={variant === "combo" ? "font-normal text-muted-foreground" : "font-semibold"}>{label}</Label>
       {children}
       {error && <p className="text-destructive text-xs">{error}</p>}
     </div>
