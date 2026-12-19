@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Combobox } from "@/components/ui/combobox"
 import { CardLogos, type Brand } from "../CardLogos"
-import { Field, SectionTitle } from "../Field"
+import { Field, NestBox } from "../Field"
+import { cn } from "@/lib/utils"
+import { usesFloatingLabels, useVariant } from "@/prototype/variant"
 import type { StepProps } from "../types"
 
 // Matches the live payment screen. The prototype does not send or keep card data.
@@ -59,11 +61,15 @@ function SecureBadge() {
 }
 
 export function PaymentStep({ data, set, errors }: StepProps) {
+  const variant = useVariant()
+  const shopify = variant === "shopify"
+  // Apple and Shopify put the card number on its own line, with expiration and security code below it.
+  const stacked = usesFloatingLabels(variant)
+  const pair = shopify ? "grid gap-3 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2"
   return (
-    <div className="grid gap-8">
-      <section>
-        <div className="grid gap-5">
-          <div className="grid gap-4 sm:grid-cols-2">
+    <div className={shopify ? "grid gap-6" : "grid gap-8"}>
+      <NestBox title={shopify ? "Credit card" : undefined} aside={shopify ? <CardLogos /> : undefined}>
+          <div className={pair}>
             <Field id="payFirst" label="First name" error={errors.payFirstName}>
               <Input id="payFirst" className="h-10" placeholder="Jane" autoComplete="cc-given-name" value={data.payFirstName} aria-invalid={!!errors.payFirstName} onChange={(e) => set("payFirstName", e.target.value)} />
             </Field>
@@ -72,20 +78,20 @@ export function PaymentStep({ data, set, errors }: StepProps) {
             </Field>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-[1fr_7.5rem_6.5rem]">
-          <Field id="cardNumber" label="Card number" error={errors.cardNumber}>
+          <div className={stacked ? pair : "grid gap-4 sm:grid-cols-[1fr_7.5rem_6.5rem]"}>
+          <Field id="cardNumber" label="Card number" error={errors.cardNumber} className={cn(stacked && "sm:col-span-2")}>
             <div className="relative">
               <Input
                 id="cardNumber"
                 inputMode="numeric"
                 autoComplete="cc-number"
                 placeholder="1234 5678 9012 3456"
-                className="h-10 pr-4 sm:pr-36"
+                className={cn("h-10 pr-4", !shopify && "sm:pr-36")}
                 value={data.cardNumber}
                 aria-invalid={!!errors.cardNumber}
                 onChange={(e) => set("cardNumber", formatCard(e.target.value))}
               />
-              <CardLogos className="pointer-events-none absolute inset-y-0 right-2 hidden sm:flex" />
+              {!shopify && <CardLogos className="pointer-events-none absolute inset-y-0 right-2 hidden sm:flex" />}
             </div>
           </Field>
             <Field id="cardExpiry" label="Expiration date" error={errors.cardExpiry}>
@@ -95,17 +101,14 @@ export function PaymentStep({ data, set, errors }: StepProps) {
               <Input id="cardCvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" maxLength={4} className="h-10" value={data.cardCvc} aria-invalid={!!errors.cardCvc} onChange={(e) => set("cardCvc", e.target.value.replace(/\D/g, ""))} />
             </Field>
           </div>
-        </div>
-      </section>
+      </NestBox>
 
-      <section>
-        <SectionTitle>Billing address</SectionTitle>
-        <div className="grid gap-5">
+      <NestBox title="Billing address">
           <Field id="addr" label="Street address" error={errors.billingAddress}>
             <Input id="addr" className="h-10" placeholder="123 Main St" autoComplete="address-line1" value={data.billingAddress} aria-invalid={!!errors.billingAddress} onChange={(e) => set("billingAddress", e.target.value)} />
           </Field>
-          <Input aria-label="Address line 2" className="-mt-2 h-10" placeholder="Apartment, suite or unit" autoComplete="address-line2" value={data.billingAddress2} onChange={(e) => set("billingAddress2", e.target.value)} />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <Input aria-label="Address line 2" className={cn("h-10", !shopify && "-mt-2", stacked && "h-12", variant === "apple" && "h-14 rounded-xl text-base")} placeholder="Apartment, suite or unit" autoComplete="address-line2" value={data.billingAddress2} onChange={(e) => set("billingAddress2", e.target.value)} />
+          <div className={pair}>
             <Field id="city" label="City" error={errors.billingCity}>
               <Input id="city" className="h-10" autoComplete="address-level2" value={data.billingCity} aria-invalid={!!errors.billingCity} onChange={(e) => set("billingCity", e.target.value)} />
             </Field>
@@ -119,8 +122,7 @@ export function PaymentStep({ data, set, errors }: StepProps) {
               <Combobox id="country" value={data.billingCountry} onValueChange={(v) => set("billingCountry", v)} options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))} />
             </Field>
           </div>
-        </div>
-      </section>
+      </NestBox>
 
       <section>
         <Label htmlFor="differentContact" className="flex cursor-pointer items-center gap-3 font-normal">
@@ -130,17 +132,15 @@ export function PaymentStep({ data, set, errors }: StepProps) {
       </section>
 
       {data.differentContactAddress && (
-        <section>
-          <SectionTitle>Account contact address</SectionTitle>
-          <div className="grid gap-5">
+        <NestBox title="Account contact address">
             <Field id="cCountry" label="Country">
               <Combobox id="cCountry" value={data.contactCountry} onValueChange={(v) => set("contactCountry", v)} options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))} />
             </Field>
             <Field id="cAddr" label="Mailing address" error={errors.contactAddress}>
               <Input id="cAddr" className="h-10" placeholder="123 Main St" autoComplete="shipping address-line1" value={data.contactAddress} aria-invalid={!!errors.contactAddress} onChange={(e) => set("contactAddress", e.target.value)} />
             </Field>
-            <Input aria-label="Mailing address line 2" className="-mt-2 h-10" placeholder="Apartment, suite or unit" autoComplete="shipping address-line2" value={data.contactAddress2} onChange={(e) => set("contactAddress2", e.target.value)} />
-            <div className="grid gap-4 sm:grid-cols-3">
+            <Input aria-label="Mailing address line 2" className={cn("h-10", !shopify && "-mt-2", stacked && "h-12", variant === "apple" && "h-14 rounded-xl text-base")} placeholder="Apartment, suite or unit" autoComplete="shipping address-line2" value={data.contactAddress2} onChange={(e) => set("contactAddress2", e.target.value)} />
+            <div className={shopify ? "grid gap-3 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-3"}>
               <Field id="cCity" label="City" error={errors.contactCity}>
                 <Input id="cCity" className="h-10" autoComplete="shipping address-level2" value={data.contactCity} aria-invalid={!!errors.contactCity} onChange={(e) => set("contactCity", e.target.value)} />
               </Field>
@@ -151,8 +151,7 @@ export function PaymentStep({ data, set, errors }: StepProps) {
                 <Input id="cZip" className="h-10" autoComplete="shipping postal-code" value={data.contactZip} aria-invalid={!!errors.contactZip} onChange={(e) => set("contactZip", e.target.value)} />
               </Field>
             </div>
-          </div>
-        </section>
+        </NestBox>
       )}
 
       <div>

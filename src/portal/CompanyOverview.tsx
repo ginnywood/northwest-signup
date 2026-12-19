@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useState } from "react"
 import { Pencil, Shield, ShieldHalf } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -26,7 +27,7 @@ const AGENT_ADDRESS: Record<string, string[]> = {
 type Member = { id: number; name: string; type: string }
 
 // A value with a pencil button at the end of the text. The button shows on hover and on keyboard focus.
-function EditableValue({ label, children }: { label: string; children: React.ReactNode }) {
+function EditableValue({ label, children }: { label: string; children: ReactNode }) {
   return (
     <dd className="group mt-1 flex items-center gap-1 text-muted-foreground">
       <span>{children}</span>
@@ -40,7 +41,7 @@ function EditableValue({ label, children }: { label: string; children: React.Rea
   )
 }
 
-function SectionHeading({ children, required }: { children: React.ReactNode; required?: boolean }) {
+function SectionHeading({ children, required }: { children: ReactNode; required?: boolean }) {
   return (
     <h3 className="text-base font-bold tracking-tight">
       {children}

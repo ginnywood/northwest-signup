@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { MessageSquare, Mic, ThumbsDown, ThumbsUp, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { FAB_CLASS } from "@/prototype/PrototypeSettings"
 
 type Msg = { from: "mark" | "me"; text: string; rate?: boolean }
 
@@ -29,7 +30,7 @@ export function ChatPopup({ firstName, open, onOpenChange }: { firstName: string
     return (
       <button
         onClick={() => onOpenChange(true)}
-        className="fixed right-6 bottom-20 z-40 inline-flex h-12 items-center gap-2.5 rounded-full border border-primary/25 bg-background px-5 font-medium text-primary shadow-md hover:bg-accent"
+        className={FAB_CLASS}
       >
         <MessageSquare className="size-5 fill-current" /> Ask Mark
       </button>
@@ -39,7 +40,7 @@ export function ChatPopup({ firstName, open, onOpenChange }: { firstName: string
   return (
     <section
       aria-label="Chat with Mark"
-      className="fixed right-6 bottom-20 z-40 flex h-[min(520px,calc(100vh-7rem))] w-[min(380px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
+      className="flex h-[min(520px,calc(100vh-7rem))] w-[min(380px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
     >
       <header className="flex items-center justify-between border-b px-4 py-3">
         <h2 className="font-semibold">Mark</h2>

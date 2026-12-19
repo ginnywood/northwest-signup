@@ -6,6 +6,7 @@ import { Combobox } from "@/components/ui/combobox"
 import { Field } from "../Field"
 import { PASSWORD_RULES, PASSWORD_RULES_ERROR, generatePassword } from "../password"
 import type { StepProps } from "../types"
+import { usesFloatingLabels, useVariant } from "@/prototype/variant"
 import { cn } from "@/lib/utils"
 
 const PHONE_COUNTRIES = [
@@ -38,6 +39,7 @@ export function AccountStep({ data, set, errors }: StepProps) {
   const requiredError = (field: "password" | "confirmPassword") =>
     errors[field] && errors[field] !== PASSWORD_RULES_ERROR ? errors[field] : undefined
   const [phoneCountry, setPhoneCountry] = useState("us")
+  const floating = usesFloatingLabels(useVariant())
   return (
     <section>
       <p className="-mt-4 mb-6 text-sm">We keep your data private.</p>
@@ -51,6 +53,15 @@ export function AccountStep({ data, set, errors }: StepProps) {
           </Field>
         </div>
         <Field id="phone" label="Phone number" error={errors.phone}>
+          {floating ? (
+            // Apple and Shopify style: the number first, with the country selector inside the field on the right.
+            <div className="relative">
+              <Input id="phone" type="tel" className="h-10 pr-28" autoComplete="tel-national" value={data.phone} aria-invalid={!!errors.phone} placeholder="(555) 555-5555" onChange={(e) => set("phone", formatPhone(e.target.value))} />
+              <div className="absolute inset-y-1 right-1 [&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:pt-0! [&_[role=combobox]]:shadow-none">
+                <Combobox aria-label="Country code" value={phoneCountry} onValueChange={setPhoneCountry} options={PHONE_COUNTRIES} className="w-auto" contentClassName="w-56" />
+              </div>
+            </div>
+          ) : (
           <div className="flex">
             <Combobox
               aria-label="Country code"
@@ -62,6 +73,7 @@ export function AccountStep({ data, set, errors }: StepProps) {
             />
             <Input id="phone" type="tel" className="h-10 rounded-l-none" autoComplete="tel-national" value={data.phone} aria-invalid={!!errors.phone} placeholder="(555) 555-5555" onChange={(e) => set("phone", formatPhone(e.target.value))} />
           </div>
+          )}
         </Field>
         <Field id="email" label="Email address" error={errors.email}>
           <Input id="email" type="email" className="h-10" autoComplete="email" value={data.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />

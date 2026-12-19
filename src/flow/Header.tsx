@@ -2,10 +2,11 @@ import logo from "@/assets/northwest-logo.svg"
 import { BRAND, SUPPORT_PHONE } from "@/data/config"
 
 // The logo opens the account portal with the sample company, so you can get to the portal at any time.
-export function Header({ onLogoClick }: { onLogoClick: () => void }) {
+// compact: a shorter bar with a smaller logo (Columbia style).
+export function Header({ onLogoClick, compact }: { onLogoClick: () => void; compact?: boolean }) {
   return (
     <header className="border-b bg-muted/60">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
+      <div className={`mx-auto flex ${compact ? "h-14" : "h-20"} max-w-6xl items-center justify-between px-6`}>
         <a
           href="#"
           aria-label={`${BRAND} account home`}
@@ -14,7 +15,7 @@ export function Header({ onLogoClick }: { onLogoClick: () => void }) {
             onLogoClick()
           }}
         >
-          <img src={logo} alt={BRAND} className="h-7 w-auto" />
+          <img src={logo} alt={BRAND} className={`${compact ? "h-5" : "h-7"} w-auto`} />
         </a>
         <h1 className="hidden text-lg font-bold md:block">Start a new company</h1>
         <p className="text-sm">

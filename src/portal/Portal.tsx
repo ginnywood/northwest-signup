@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Check, ChevronDown, Ellipsis, ThumbsDown, ThumbsUp } from "lucide-react"
 import logo from "@/assets/northwest-logo.svg"
 import { BRAND } from "@/data/config"
@@ -120,7 +120,7 @@ function SatisfactionBar() {
   )
 }
 
-export function Portal({ data, onStartCompany }: { data: FlowData; onStartCompany: () => void }) {
+export function Portal({ data, onStartCompany, settings }: { data: FlowData; onStartCompany: () => void; settings?: ReactNode }) {
   const [page, setPage] = useState<Page>("home")
   const [chatOpen, setChatOpen] = useState(false)
   const navigate = (p: Page) => {
@@ -165,7 +165,11 @@ export function Portal({ data, onStartCompany }: { data: FlowData; onStartCompan
         </main>
         <SatisfactionBar />
       </div>
-      <ChatPopup firstName={firstName} open={chatOpen} onOpenChange={setChatOpen} />
+      {/* Floating, lower right, above the feedback bar: Prototype settings, then Mark. */}
+      <div className="fixed right-6 bottom-20 z-40 flex items-end gap-3">
+        {settings}
+        <ChatPopup firstName={firstName} open={chatOpen} onOpenChange={setChatOpen} />
+      </div>
     </div>
   )
 }

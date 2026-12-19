@@ -1,0 +1,41 @@
+import * as React from "react"
+
+// Checkout styles to compare in the prototype. Pick one with the Prototype settings button.
+export type Variant = "default" | "columbia" | "apple" | "shopify"
+
+export const VARIANTS: { value: Variant; label: string; description: string }[] = [
+  { value: "default", label: "Northwest", description: "Stepper, with the order summary on the right" },
+  { value: "columbia", label: "Columbia", description: "Numbered sections that open one at a time" },
+  { value: "apple", label: "Apple", description: "One white column, summary above the button" },
+  { value: "shopify", label: "Shopify", description: "Summary pane on the right, nested fields" },
+]
+
+const STORAGE_KEY = "nw-prototype-variant"
+
+const VariantContext = React.createContext<Variant>("default")
+export const VariantProvider = VariantContext.Provider
+export const useVariant = () => React.useContext(VariantContext)
+
+// Apple and Shopify put the label inside the field box.
+export const usesFloatingLabels = (v: Variant) => v === "apple" || v === "shopify"
+
+// The chosen style is kept in this browser, so a reload keeps it.
+export function useStoredVariant() {
+  const [variant, setVariant] = React.useState<Variant>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY) as Variant | null
+      return saved && VARIANTS.some((v) => v.value === saved) ? saved : "default"
+    } catch {
+      return "default"
+    }
+  })
+  const choose = (v: Variant) => {
+    setVariant(v)
+    try {
+      localStorage.setItem(STORAGE_KEY, v)
+    } catch {
+      // Storage can be off (private mode, sandboxed preview). The choice still applies until reload.
+    }
+  }
+  return [variant, choose] as const
+}

@@ -1,19 +1,23 @@
-import { useState } from "react"
+import { useState, type ReactElement } from "react"
 import { MessageSquare } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { FlowStepper, STEPS } from "./FlowStepper"
-import { Freebies } from "./Freebies"
 import { Portal } from "@/portal/Portal"
+import { FAB_CLASS, PrototypeSettings } from "@/prototype/PrototypeSettings"
+import { useStoredVariant, VariantProvider, type Variant } from "@/prototype/variant"
+import { STEPS } from "./FlowStepper"
+import { AppleLayout } from "./layouts/AppleLayout"
+import { ColumbiaLayout } from "./layouts/ColumbiaLayout"
+import { DefaultLayout } from "./layouts/DefaultLayout"
+import { ShopifyLayout } from "./layouts/ShopifyLayout"
+import type { LayoutProps } from "./layouts/types"
 import { PASSWORD_RULES_ERROR, passwordRulesMet } from "./password"
-import { Header } from "./Header"
-import { OrderSummary } from "./OrderSummary"
-import { AccountStep } from "./steps/AccountStep"
-import { FormationStep } from "./steps/FormationStep"
-import { PaymentStep } from "./steps/PaymentStep"
 import { demoData, initialData, type Errors, type FlowData } from "./types"
 
-const STEP_COMPONENTS = [FormationStep, AccountStep, PaymentStep]
+const LAYOUTS: Record<Variant, (p: LayoutProps) => ReactElement> = {
+  default: DefaultLayout,
+  columbia: ColumbiaLayout,
+  apple: AppleLayout,
+  shopify: ShopifyLayout,
+}
 
 const STEP_FIELDS: (keyof FlowData)[][] = [
   ["companyName", "stateCode", "einOption"],
@@ -68,6 +72,7 @@ export function SignupFlow() {
   const [errors, setErrors] = useState<Errors>({})
   // The portal shows the order just placed, or the sample company when you click the logo.
   const [portalData, setPortalData] = useState<FlowData | null>(null)
+  const [variant, setVariant] = useStoredVariant()
 
   // Payment name copies the Account name until the person edits it on the Payment step.
   const MIRROR: Partial<Record<keyof FlowData, keyof FlowData>> = { firstName: "payFirstName", lastName: "payLastName" }
@@ -113,8 +118,6 @@ export function SignupFlow() {
     window.scrollTo({ top: 0 })
   }
 
-  const StepComponent = STEP_COMPONENTS[step]
-
   // After "Place order", the person lands on the account portal home.
   // "Start a company" in the portal's Services menu: a fresh signup on the first step.
   const startCompany = () => {
@@ -125,27 +128,36 @@ export function SignupFlow() {
     window.scrollTo({ top: 0 })
   }
 
-  if (portalData) return <Portal data={portalData} onStartCompany={startCompany} />
+  const settings = <PrototypeSettings variant={variant} onChange={setVariant} />
+
+  if (portalData) return <Portal data={portalData} onStartCompany={startCompany} settings={settings} />
+
+  const Layout = LAYOUTS[variant]
 
   return (
-    <div className="min-h-screen">
-      <Header onLogoClick={() => { setPortalData(demoData); window.scrollTo({ top: 0 }) }} />
-      <FlowStepper current={step} valid={valid} onSelect={selectStep} />
-      <main className="mx-auto grid max-w-6xl items-start gap-5 px-6 pb-24 lg:grid-cols-[1fr_340px]">
-        <Card className="rounded-2xl border-0 shadow-none">
-          <CardContent className="px-6 sm:px-8">
-            <h2 className="mb-6 text-2xl font-bold tracking-tight">{STEPS[step]}</h2>
-            <StepComponent data={data} set={set} errors={errors} />
-          </CardContent>
-        </Card>
-        <aside className="grid gap-5 lg:sticky lg:top-6">
-          <OrderSummary data={data} step={step} isLast={isLast} onContinue={onContinue} onBack={() => goTo(Math.max(0, step - 1))} />
-          <Freebies />
-        </aside>
-      </main>
-      <Button variant="outline" className="fixed right-6 bottom-6 rounded-full bg-background shadow-md">
-        <MessageSquare className="fill-current" /> Ask Mark
-      </Button>
-    </div>
+    <VariantProvider value={variant}>
+      <Layout
+        step={step}
+        data={data}
+        set={set}
+        errors={errors}
+        valid={valid}
+        isLast={isLast}
+        onContinue={onContinue}
+        onBack={() => goTo(Math.max(0, step - 1))}
+        selectStep={selectStep}
+        onLogoClick={() => {
+          setPortalData(demoData)
+          window.scrollTo({ top: 0 })
+        }}
+      />
+      {/* Floating buttons, lower right: Prototype settings, then Ask Mark. */}
+      <div className="fixed right-6 bottom-6 z-40 flex items-end gap-3">
+        {settings}
+        <button className={FAB_CLASS}>
+          <MessageSquare className="size-5 fill-current" /> Ask Mark
+        </button>
+      </div>
+    </VariantProvider>
   )
 }

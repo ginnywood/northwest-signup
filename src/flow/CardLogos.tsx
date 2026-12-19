@@ -1,3 +1,4 @@
+import type { ReactElement } from "react"
 import { SiVisa } from "react-icons/si"
 import { cn } from "@/lib/utils"
 
@@ -50,7 +51,7 @@ function Discover() {
   )
 }
 
-const LOGOS: { id: Brand; label: string; Mark: () => React.ReactElement }[] = [
+const LOGOS: { id: Brand; label: string; Mark: () => ReactElement }[] = [
   { id: "visa", label: "Visa", Mark: Visa },
   { id: "mastercard", label: "Mastercard", Mark: Mastercard },
   { id: "amex", label: "American Express", Mark: Amex },
