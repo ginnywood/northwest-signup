@@ -33,7 +33,7 @@ function DotStepper({ steps, step, valid, selectStep }: Pick<LayoutProps, "steps
 // at the end of the section, above the button (Apple treatment). The button hugs its label.
 export function ComboLayout({ steps, step, data, set, errors, valid, isLast, onContinue, selectStep, onLogoClick }: LayoutProps) {
   return (
-    <div className="min-h-screen [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none">
+    <div className="min-h-screen bg-white [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none">
       <Header onLogoClick={onLogoClick} compact minimal />
       <main className="mx-auto max-w-[640px] px-6 pt-4 pb-24">
         <div>

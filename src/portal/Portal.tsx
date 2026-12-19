@@ -103,7 +103,7 @@ function OrderStatus({ stateName }: { stateName?: string }) {
 function SatisfactionBar() {
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null)
   return (
-    <footer className="border-t bg-muted/40">
+    <footer className="border-t">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6 text-sm">
         {answer ? (
           <span className="text-muted-foreground">Thank you for your feedback</span>
@@ -136,7 +136,7 @@ export function Portal({ data, onStartCompany, settings }: { data: FlowData; onS
     // Portal type is one step lighter (bold 600, semibold 500, medium 400), and fields match Combo:
     // lighter borders, no shadows. Tailwind's weight classes read these variables.
     <div
-      className="flex min-h-screen [--font-weight-bold:600] [--font-weight-medium:400] [--font-weight-semibold:500] [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none"
+      className="flex min-h-screen bg-white [--font-weight-bold:600] [--font-weight-medium:400] [--font-weight-semibold:500] [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none"
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalNav initial={initial} page={page} onNavigate={navigate} onStartCompany={onStartCompany} />

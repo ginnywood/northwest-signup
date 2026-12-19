@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils"
 export type ComboboxOption = {
   value: string
   label: string
+  // Shorter text for the closed field (the menu still shows label), such as a flag alone.
+  short?: string
   keywords?: string[]
   suffix?: React.ReactNode
 }
@@ -111,7 +113,7 @@ export function Combobox({ id, value, onValueChange, options, placeholder = "Sel
           <span className="flex min-w-0 items-center gap-2 truncate">
             {selected ? (
               <>
-                {selected.label}
+                {selected.short ?? selected.label}
                 {selected.suffix}
               </>
             ) : (

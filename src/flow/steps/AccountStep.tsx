@@ -15,6 +15,14 @@ const PHONE_COUNTRIES = [
   { value: "gb", label: "🇬🇧 +44", keywords: ["United Kingdom", "UK"] },
 ]
 
+// Inside-the-field selector (Apple, Shopify, Combo): the closed field shows only the flag;
+// the menu lists country names and codes, and typing a country name jumps to it.
+const PHONE_COUNTRIES_INSIDE = [
+  { value: "us", label: "🇺🇸 United States +1", short: "🇺🇸", keywords: ["United States", "USA"] },
+  { value: "ca", label: "🇨🇦 Canada +1", short: "🇨🇦", keywords: ["Canada"] },
+  { value: "gb", label: "🇬🇧 United Kingdom +44", short: "🇬🇧", keywords: ["United Kingdom", "UK"] },
+]
+
 // US format as you type: (509) 768-2249
 export function formatPhone(value: string) {
   const d = value.replace(/\D/g, "").replace(/^1(?=\d{10})/, "").slice(0, 10)
@@ -60,9 +68,9 @@ export function AccountStep({ data, set, errors }: StepProps) {
           {floating ? (
             // Apple, Shopify and Combo: the number first, with the country selector inside the field on the right.
             <div className="relative">
-              <Input id="phone" type="tel" className="h-10 pr-28" autoComplete="tel-national" value={data.phone} aria-invalid={!!errors.phone} placeholder="(555) 555-5555" onChange={(e) => set("phone", formatPhone(e.target.value))} />
-              <div className="absolute inset-y-1 right-1 [&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:pt-0! [&_[role=combobox]]:shadow-none">
-                <Combobox aria-label="Country code" value={phoneCountry} onValueChange={setPhoneCountry} options={PHONE_COUNTRIES} className="w-auto" contentClassName="w-56" />
+              <Input id="phone" type="tel" className="h-10 pr-20" autoComplete="tel-national" value={data.phone} aria-invalid={!!errors.phone} placeholder="(555) 555-5555" onChange={(e) => set("phone", formatPhone(e.target.value))} />
+              <div className="absolute inset-y-1 right-1 flex items-center [&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:py-0! [&_[role=combobox]]:text-base [&_[role=combobox]]:leading-none [&_[role=combobox]]:shadow-none">
+                <Combobox aria-label="Country code" value={phoneCountry} onValueChange={setPhoneCountry} options={PHONE_COUNTRIES_INSIDE} className="w-auto" contentClassName="w-60" />
               </div>
             </div>
           ) : (
