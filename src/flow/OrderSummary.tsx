@@ -6,10 +6,11 @@ import { cn, usd } from "@/lib/utils"
 import { FREEBIES } from "./Freebies"
 import type { FlowData } from "./types"
 
-export function TermsNote({ className }: { className?: string }) {
+export function TermsNote({ className, short }: { className?: string; short?: boolean }) {
   return (
     <p className={cn("text-xs text-muted-foreground", className)}>
-      When you click "Place order", you agree to the <a href="/terms" className="text-link underline">Terms of Service</a>
+      {short ? "By placing your order, you agree to the " : 'When you click "Place order", you agree to the '}
+      <a href="/terms" className="text-link underline">Terms of Service</a>
     </p>
   )
 }

@@ -50,7 +50,7 @@ export function ComboLayout({ steps, step, data, set, errors, isLast, onContinue
                   {isLast ? "Place order" : `Continue to ${steps[step + 1].id === "filing" && next !== "Filing" ? next : next.toLowerCase()}`}
                 </Button>
               </div>
-              {isLast && <div className="mt-3 text-right"><TermsNote /></div>}
+              {isLast && <TermsNote short className="mt-6 text-center" />}
             </section>
           )
         })()}
