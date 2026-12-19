@@ -48,9 +48,9 @@ export function useStoredVariant() {
   const [variant, setVariant] = React.useState<Variant>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY) as Variant | null
-      return saved && VARIANTS.some((v) => v.value === saved) ? saved : "default"
+      return saved && VARIANTS.some((v) => v.value === saved) ? saved : "combo"
     } catch {
-      return "default"
+      return "combo"
     }
   })
   const choose = (v: Variant) => {

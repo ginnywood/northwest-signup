@@ -20,7 +20,7 @@ npm run dev
 - `src/data/states.ts`: jurisdictions + filing options
 
 ## Prototype settings
-The **Prototype** button (lower right) switches the signup between five checkout styles. The choice is kept in this browser.
+The **Prototype** button (lower right) switches the signup between five checkout styles. Combo is the default; the choice is kept in this browser.
 
 The button is hidden by default so the prototype looks like the real product. Press **Ctrl+Option+P** (Ctrl+Alt+P on Windows) to show or hide it.
 
