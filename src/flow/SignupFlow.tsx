@@ -159,6 +159,11 @@ export function SignupFlow() {
 
   const settings = <PrototypeSettings variant={variant} onChange={setVariant} fill={fillForm} onFillChange={setFillForm} />
 
+  // Combo and the portal use an SF Pro–like font (see --font-apple in index.css).
+  useEffect(() => {
+    document.documentElement.classList.toggle("font-apple", variant === "combo" || !!portalData)
+  }, [variant, portalData])
+
   if (portalData) return <Portal data={portalData} onStartCompany={startCompany} settings={settings} />
 
   const Layout = LAYOUTS[variant]

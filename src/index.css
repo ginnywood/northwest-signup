@@ -31,6 +31,8 @@
 
 @theme inline {
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  /* SF Pro on Apple devices (system font), Inter elsewhere. Used by Combo and the client portal. */
+  --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -66,3 +68,6 @@
   /* Tailwind v4 resets buttons to cursor: default. */
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="option"] { cursor: pointer; }
 }
+
+/* Combo and the client portal set this on <html> so the floating buttons and popovers use it too */
+html.font-apple body { font-family: var(--font-apple); }
