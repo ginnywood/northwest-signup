@@ -9,11 +9,13 @@ import { useVariant } from "@/prototype/variant"
 // Company step: name and type side by side, state below. Filing speed and EIN are on the Payment step;
 // the designator is chosen in the portal after the order (it defaults to the most popular one for the type).
 export function FormationStep({ data, set, errors }: StepProps) {
-  // Combo puts every company field in one full-width column.
-  const row = useVariant() === "combo" ? "grid gap-5" : "grid gap-4 sm:grid-cols-2"
+  // Combo: company type sits beside the name, only as wide as its longest option ("Nonprofit corporation");
+  // state takes the full width below.
+  const combo = useVariant() === "combo"
+  const row = combo ? "grid gap-5" : "grid gap-4 sm:grid-cols-2"
   return (
     <div className="grid gap-6">
-      <div className={row}>
+      <div className={combo ? "grid gap-4 sm:grid-cols-[1fr_auto]" : row}>
         <Field id="company" label="Company name" error={errors.companyName}>
           <Input id="company" className="h-10" value={data.companyName} aria-invalid={!!errors.companyName} onChange={(e) => set("companyName", e.target.value)} />
         </Field>
@@ -26,6 +28,7 @@ export function FormationStep({ data, set, errors }: StepProps) {
               set("designator", DESIGNATORS[v as EntityType][0].value)
             }}
             options={ENTITY_TYPES.map((e) => ({ value: e.value, label: e.label }))}
+            className={combo ? "sm:w-[13.5rem]" : undefined}
           />
         </Field>
       </div>

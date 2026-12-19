@@ -223,7 +223,7 @@ export function PaymentStep(props: StepProps) {
       )}
 
       <div>
-        <SecureBadge />
+        {!combo && <SecureBadge />}
       </div>
     </div>
   )

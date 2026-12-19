@@ -9,12 +9,42 @@ import type { StepProps } from "../types"
 import { cn } from "@/lib/utils"
 import { useVariant } from "@/prototype/variant"
 
+// One radio option row (Combo filing screen): radio, name with an optional description, price on the right.
+function OptionRow({ id, value, title, description, price }: { id: string; value: string; title: string; description?: string; price: string }) {
+  return (
+    <Label htmlFor={id} className="flex cursor-pointer items-start gap-3 font-normal">
+      <RadioGroupItem id={id} value={value} className="mt-0.5" />
+      <span className="grid flex-1 gap-0.5">
+        <span className="text-sm">{title}</span>
+        {description && <span className="text-xs text-muted-foreground">{description}</span>}
+      </span>
+      <span className="text-sm tabular-nums">{price}</span>
+    </Label>
+  )
+}
+
 // Filing speed for the chosen state, as one bordered list: radio, name and timing on the left, price on the right.
 // Combo: no subtitle, much lighter borders, and no border or background change on selection.
 export function FilingSection({ data, set }: StepProps) {
   const combo = useVariant() === "combo"
   const state = getState(data.stateCode)
   if (!state) return null
+  if (combo) {
+    // Combo: plain radio buttons with no borders, in the same row style as the SSN options:
+    // name over a short description on the left, price on the right.
+    return (
+      <RadioGroup
+        value={data.filingOption}
+        aria-label={`${state.name} filing`}
+        onValueChange={(v) => set("filingOption", v as "standard" | "expedited")}
+        className="gap-3"
+      >
+        {state.options.map((o) => (
+          <OptionRow key={o.id} id={`filing-${o.id}`} value={o.id} title={o.label} description={o.processing} price={usd(o.fee)} />
+        ))}
+      </RadioGroup>
+    )
+  }
   return (
     <section>
       {!combo && <h3 id="filing-label" className="mb-3 text-base font-bold tracking-tight">{state.name} filing</h3>}
@@ -53,7 +83,7 @@ export function EinSection({ data, set, errors }: StepProps) {
   const combo = useVariant() === "combo"
   return (
       <section>
-        <Label htmlFor="ein" className="flex cursor-pointer items-center gap-3 font-semibold">
+        <Label htmlFor="ein" className={cn("flex cursor-pointer items-center gap-3", combo ? "font-normal" : "font-semibold")}>
           <Checkbox
             id="ein"
             checked={data.einEnabled}
@@ -75,11 +105,13 @@ export function EinSection({ data, set, errors }: StepProps) {
         )}
         {data.einEnabled && (
         <RadioGroup
-          className={combo ? "mt-4 pl-7" : "mt-4"}
+          className={combo ? "mt-3 gap-3" : "mt-4"}
           value={data.einOption}
           onValueChange={(v) => set("einOption", v as "ssn" | "no-ssn")}
         >
-          {EIN_OPTIONS.map((o) => (
+          {combo ? EIN_OPTIONS.map((o) => (
+            <OptionRow key={o.value} id={`ein-${o.value}`} value={o.value} title={o.label} price={usd(o.price)} />
+          )) : EIN_OPTIONS.map((o) => (
             <Label key={o.value} htmlFor={`ein-${o.value}`} className="flex cursor-pointer items-center gap-3 font-normal">
               <RadioGroupItem id={`ein-${o.value}`} value={o.value} />
               <span className="flex-1">{o.label}</span>
