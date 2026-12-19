@@ -1,6 +1,5 @@
 import { DESIGNATORS, ENTITY_TYPES, type EntityType } from "@/data/config"
 import { STATES } from "@/data/states"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Combobox } from "@/components/ui/combobox"
 import { Input } from "@/components/ui/input"
 import { Field } from "../Field"
@@ -9,7 +8,6 @@ import type { StepProps } from "../types"
 // Company step: name and type side by side, state below. Filing speed and EIN are on the Payment step;
 // the designator is chosen in the portal after the order (it defaults to the most popular one for the type).
 export function FormationStep({ data, set, errors }: StepProps) {
-  const name = data.companyName.trim()
   return (
     <div className="grid gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -33,15 +31,6 @@ export function FormationStep({ data, set, errors }: StepProps) {
           <Combobox id="state" value={data.stateCode} onValueChange={(v) => set("stateCode", v)} options={STATES.map((s) => ({ value: s.code, label: s.name }))} placeholder="Select a state" aria-invalid={!!errors.stateCode} />
         </Field>
       </div>
-
-      {name && (
-        <Alert variant="info">
-          <AlertTitle className="text-xs font-normal">The state records will show this name:</AlertTitle>
-          <AlertDescription>
-            <p className="text-lg font-bold text-foreground">{name} {data.designator}</p>
-          </AlertDescription>
-        </Alert>
-      )}
     </div>
   )
 }
