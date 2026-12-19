@@ -222,9 +222,11 @@ export function PaymentStep(props: StepProps) {
         </NestBox>
       )}
 
-      <div>
-        {!combo && <SecureBadge />}
-      </div>
+      {!combo && (
+        <div>
+          <SecureBadge />
+        </div>
+      )}
     </div>
   )
 }
