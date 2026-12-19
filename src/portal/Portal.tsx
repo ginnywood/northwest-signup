@@ -133,7 +133,11 @@ export function Portal({ data, onStartCompany, settings }: { data: FlowData; onS
   const state = getState(data.stateCode)
 
   return (
-    <div className="flex min-h-screen">
+    // Portal type is one step lighter (bold 600, semibold 500, medium 400), and fields match Combo:
+    // lighter borders, no shadows. Tailwind's weight classes read these variables.
+    <div
+      className="flex min-h-screen [--font-weight-bold:600] [--font-weight-medium:400] [--font-weight-semibold:500] [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none"
+    >
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalNav initial={initial} page={page} onNavigate={navigate} onStartCompany={onStartCompany} />
         <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-6 py-8 pb-24">
@@ -141,15 +145,15 @@ export function Portal({ data, onStartCompany, settings }: { data: FlowData; onS
             <FilingOrders data={data} />
           ) : (
             <>
-          <h1 className="text-3xl font-bold tracking-tight">Home</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Home</h1>
           <Alert variant="success" className="px-5 py-4">
               <AlertTitle className="text-base font-semibold">{business} will be official soon!</AlertTitle>
               <AlertDescription className="gap-3">
-                <p>Confirm your details below. We’ll email you when the state approves your filing</p>
+                <p>Confirm your details below. We’ll email you when the state approves your filing.</p>
                 <OrderStatus stateName={state?.name} />
                 <a
                   href="#"
-                  className="text-link font-medium underline underline-offset-4"
+                  className="text-link font-medium"
                   onClick={(e) => {
                     e.preventDefault()
                     navigate("orders")

@@ -82,7 +82,7 @@ export function ChatPopup({ firstName, open, onOpenChange }: { firstName: string
 
       <footer className="px-4 pb-4">
         <div className="mb-2 text-right">
-          <a href="#" className="text-link text-xs font-medium hover:underline">Talk to a Human</a>
+          <a href="#" className="text-link text-xs font-medium">Talk to a Human</a>
         </div>
         <form
           className="flex h-11 items-center gap-1 rounded-full border pr-1.5 pl-4 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"

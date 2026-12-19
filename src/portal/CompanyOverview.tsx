@@ -1,10 +1,9 @@
 import type { ReactNode } from "react"
 import { useState } from "react"
-import { Pencil, Shield, ShieldHalf } from "lucide-react"
+import { Pencil, ShieldHalf } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -55,10 +54,8 @@ export function CompanyOverview({ data }: { data: FlowData }) {
   const [members, setMembers] = useState<Member[]>([
     { id: 1, name: `${data.firstName} ${data.lastName}`.trim() || "You", type: "Individual" },
   ])
-  const [checked, setChecked] = useState<number[]>([])
   const state = getState(data.stateCode)
   const agent = AGENT_ADDRESS[data.stateCode]
-  const allChecked = members.length > 0 && checked.length === members.length
 
   return (
     <Card className="rounded-2xl border-0 shadow-none">
@@ -80,16 +77,17 @@ export function CompanyOverview({ data }: { data: FlowData }) {
         {data.entityType === "llc" && (
           <section>
             <SectionHeading>Management type</SectionHeading>
-            <RadioGroup value={management} onValueChange={setManagement} className="mt-3 grid gap-4 sm:grid-cols-2" aria-label="Management type">
+            {/* Same radio list as Combo's filing step: light borders, no change on selection. */}
+            <RadioGroup value={management} onValueChange={setManagement} className="mt-3 gap-0 overflow-hidden rounded-xl border border-border/50 bg-card" aria-label="Management type">
               {MANAGEMENT.map((m) => (
                 <Label
                   key={m.value}
                   htmlFor={`mgmt-${m.value}`}
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 font-normal has-[[data-state=checked]]:border-foreground/40 has-[[data-state=checked]]:bg-accent"
+                  className="flex cursor-pointer items-start gap-4 border-b border-border/50 px-5 py-4 font-normal last:border-b-0"
                 >
-                  <RadioGroupItem id={`mgmt-${m.value}`} value={m.value} className="mt-0.5" />
+                  <RadioGroupItem id={`mgmt-${m.value}`} value={m.value} className="mt-0.5 size-5" />
                   <span className="grid gap-1">
-                    <span className="flex items-center gap-2 font-semibold">
+                    <span className="flex items-center gap-2 text-base font-semibold">
                       {m.title}
                       {m.popular && <Badge variant="secondary" className="font-medium text-muted-foreground">Most popular</Badge>}
                     </span>
@@ -106,17 +104,6 @@ export function CompanyOverview({ data }: { data: FlowData }) {
             <SectionHeading>Members</SectionHeading>
             <div className="flex items-center gap-1">
               <Button
-                variant="ghost"
-                size="sm"
-                disabled={checked.length === 0}
-                onClick={() => {
-                  setMembers((ms) => ms.filter((m) => !checked.includes(m.id)))
-                  setChecked([])
-                }}
-              >
-                Remove
-              </Button>
-              <Button
                 variant="outline"
                 size="sm"
                 className="rounded-full"
@@ -130,14 +117,7 @@ export function CompanyOverview({ data }: { data: FlowData }) {
             <Table>
               <TableHeader className="bg-muted/60">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-10 pl-4">
-                    <Checkbox
-                      aria-label="Select all members"
-                      checked={allChecked}
-                      onCheckedChange={(v) => setChecked(v === true ? members.map((m) => m.id) : [])}
-                    />
-                  </TableHead>
-                  <TableHead>Member name</TableHead>
+                  <TableHead className="pl-4">Member name</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Filing address</TableHead>
                   <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>
@@ -145,27 +125,20 @@ export function CompanyOverview({ data }: { data: FlowData }) {
               </TableHeader>
               <TableBody>
                 {members.map((m) => (
-                  <TableRow key={m.id} data-state={checked.includes(m.id) ? "selected" : undefined}>
-                    <TableCell className="pl-4">
-                      <Checkbox
-                        aria-label={`Select ${m.name}`}
-                        checked={checked.includes(m.id)}
-                        onCheckedChange={(v) => setChecked((c) => (v === true ? [...c, m.id] : c.filter((x) => x !== m.id)))}
-                      />
-                    </TableCell>
-                    <TableCell>{m.name}</TableCell>
+                  <TableRow key={m.id}>
+                    <TableCell className="pl-4">{m.name}</TableCell>
                     <TableCell>{m.type}</TableCell>
                     <TableCell>
                       <span className="inline-flex items-center gap-2"><ShieldHalf className="size-4" /> Using our address</span>
                     </TableCell>
                     <TableCell className="pr-4 text-right">
-                      <a href="#" className="text-link text-sm underline">Edit</a>
+                      <a href="#" className="text-link text-sm">Edit</a>
                     </TableCell>
                   </TableRow>
                 ))}
                 {members.length === 0 && (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Add a member</TableCell>
+                    <TableCell colSpan={4} className="py-6 text-center text-muted-foreground">Add a member</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -176,10 +149,7 @@ export function CompanyOverview({ data }: { data: FlowData }) {
         <section>
           <SectionHeading>Registered agent</SectionHeading>
           <p className="mt-1 text-sm">Your registered agent receives legal documents, state documents and service of process for you.</p>
-          <div className="mt-4 flex items-start gap-4 rounded-xl bg-accent p-5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
-              <Shield className="size-5 fill-current" />
-            </span>
+          <div className="mt-4">
             <address className="text-sm leading-relaxed not-italic">
               <span className="font-semibold">Northwest Registered Agent LLC</span>
               {(agent ?? [`Your ${state?.name ?? "state"} agent address shows here`]).map((line) => (

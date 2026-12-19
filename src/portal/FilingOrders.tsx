@@ -49,7 +49,7 @@ export function FilingOrders({ data }: { data: FlowData }) {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Filing orders</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Filing orders</h1>
         <div className="flex gap-2">
           <Button variant="outline" className="rounded-full">Find a form</Button>
           <Button className="rounded-full">Hire us <ArrowRight /></Button>
