@@ -1,6 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { FlowStepper, STEPS } from "../FlowStepper"
-import { Freebies } from "../Freebies"
 import { Header } from "../Header"
 import { OrderSummary } from "../OrderSummary"
 import { STEP_COMPONENTS } from "../steps"
@@ -22,7 +21,6 @@ export function DefaultLayout({ step, data, set, errors, valid, isLast, onContin
         </Card>
         <aside className="grid gap-5 lg:sticky lg:top-6">
           <OrderSummary data={data} step={step} isLast={isLast} onContinue={onContinue} onBack={onBack} />
-          <Freebies />
         </aside>
       </main>
     </div>

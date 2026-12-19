@@ -19,6 +19,26 @@ export const useVariant = () => React.useContext(VariantContext)
 // Apple and Shopify put the label inside the field box.
 export const usesFloatingLabels = (v: Variant) => v === "apple" || v === "shopify"
 
+// "Fill form" on or off, kept in this browser like the style.
+export function useStoredFlag(key: string) {
+  const [on, setOn] = React.useState(() => {
+    try {
+      return localStorage.getItem(key) === "1"
+    } catch {
+      return false
+    }
+  })
+  const change = (v: boolean) => {
+    setOn(v)
+    try {
+      localStorage.setItem(key, v ? "1" : "0")
+    } catch {
+      // Storage can be off; the setting still applies until reload.
+    }
+  }
+  return [on, change] as const
+}
+
 // The chosen style is kept in this browser, so a reload keeps it.
 export function useStoredVariant() {
   const [variant, setVariant] = React.useState<Variant>(() => {

@@ -9,6 +9,7 @@ import { Field, NestBox } from "../Field"
 import { cn } from "@/lib/utils"
 import { usesFloatingLabels, useVariant } from "@/prototype/variant"
 import type { StepProps } from "../types"
+import { EinSection, FilingSection } from "./CompanySections"
 
 // Matches the live payment screen. The prototype does not send or keep card data.
 // In production, replace the card fields with your payment provider's hosted fields.
@@ -60,7 +61,8 @@ function SecureBadge() {
   )
 }
 
-export function PaymentStep({ data, set, errors }: StepProps) {
+export function PaymentStep(props: StepProps) {
+  const { data, set, errors } = props
   const variant = useVariant()
   const shopify = variant === "shopify"
   // Apple and Shopify put the card number on its own line, with expiration and security code below it.
@@ -68,7 +70,10 @@ export function PaymentStep({ data, set, errors }: StepProps) {
   const pair = shopify ? "grid gap-3 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2"
   return (
     <div className={shopify ? "grid gap-6" : "grid gap-8"}>
-      <NestBox title={shopify ? "Credit card" : undefined} aside={shopify ? <CardLogos /> : undefined}>
+      <FilingSection {...props} />
+      <EinSection {...props} />
+
+      <NestBox title={shopify ? "Credit card" : "Card"} aside={shopify ? <CardLogos /> : undefined}>
           <div className={pair}>
             <Field id="payFirst" label="First name" error={errors.payFirstName}>
               <Input id="payFirst" className="h-10" placeholder="Jane" autoComplete="cc-given-name" value={data.payFirstName} aria-invalid={!!errors.payFirstName} onChange={(e) => set("payFirstName", e.target.value)} />

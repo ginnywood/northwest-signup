@@ -5,7 +5,6 @@ import { BRAND, SUPPORT_PHONE } from "@/data/config"
 import { Button } from "@/components/ui/button"
 import { cn, usd } from "@/lib/utils"
 import { STEPS } from "../FlowStepper"
-import { FreebiesList } from "../Freebies"
 import { computeLines, TermsNote } from "../OrderSummary"
 import { STEP_COMPONENTS } from "../steps"
 import type { LayoutProps } from "./types"
@@ -78,10 +77,6 @@ export function AppleLayout({ step, data, set, errors, isLast, onContinue, onBac
                 ) : (
                   <p className="text-sm">Select a state to see the total</p>
                 )}
-                <div>
-                  <h2 className="mb-3 text-sm font-semibold">Free with your company</h2>
-                  <FreebiesList />
-                </div>
               </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Building2, ChevronDown, ChevronLeft, FileText, Landmark, ShieldCheck } from "lucide-react"
+import { Building2, ChevronDown, ChevronLeft, FileText, Gift, Landmark, ShieldCheck } from "lucide-react"
 import logo from "@/assets/northwest-logo.svg"
 import { BRAND, SUPPORT_PHONE } from "@/data/config"
 import { Button } from "@/components/ui/button"
@@ -7,12 +7,11 @@ import { Input } from "@/components/ui/input"
 import { usd } from "@/lib/utils"
 import { stepSummary } from "@/prototype/summaries"
 import { STEPS } from "../FlowStepper"
-import { FreebiesList } from "../Freebies"
 import { computeLines, TermsNote } from "../OrderSummary"
 import { STEP_COMPONENTS } from "../steps"
 import type { LayoutProps } from "./types"
 
-const LINE_ICONS = { package: Building2, agent: ShieldCheck, state: Landmark, ein: FileText }
+const LINE_ICONS = { package: Building2, agent: ShieldCheck, state: Landmark, ein: FileText, freebies: Gift }
 
 // Shopify-style order summary: item tiles with a quantity badge, a discount code row, then totals.
 function SummaryPane({ data }: { data: LayoutProps["data"] }) {
@@ -56,10 +55,6 @@ function SummaryPane({ data }: { data: LayoutProps["data"] }) {
           </dd>
         </div>
       </dl>
-      <div className="border-t pt-6">
-        <h2 className="mb-3 text-sm font-semibold">Free with your company</h2>
-        <FreebiesList />
-      </div>
     </div>
   )
 }

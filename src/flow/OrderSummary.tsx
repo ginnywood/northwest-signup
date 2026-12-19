@@ -3,6 +3,7 @@ import { getState } from "@/data/states"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn, usd } from "@/lib/utils"
+import { FREEBIES } from "./Freebies"
 import type { FlowData } from "./types"
 
 export function TermsNote({ className }: { className?: string }) {
@@ -18,13 +19,15 @@ export function computeLines(data: FlowData) {
   if (!state) return null
   const entity = ENTITY_TYPES.find((e) => e.value === data.entityType)!
   const filing = state.options.find((o) => o.id === data.filingOption)!
-  const lines: { id: "package" | "agent" | "state" | "ein"; label: string; amount: number | string; note?: string }[] = [
+  const lines: { id: "package" | "agent" | "state" | "ein" | "freebies"; label: string; amount: number | string; note?: string }[] = [
     { id: "package", label: `${BRAND} ${entity.short} package`, amount: PACKAGE_PRICE },
     { id: "agent", label: "Registered agent service", amount: "1 year free", note: `Renews at $${RA_RENEWAL}/year` },
     { id: "state", label: `${state.name} state fee`, amount: filing.fee },
   ]
   const ein = EIN_OPTIONS.find((o) => o.value === data.einOption)
   if (data.einEnabled && ein) lines.push({ id: "ein", label: "EIN filing service", amount: ein.price })
+  // Everything that comes free with the company, as one line.
+  lines.push({ id: "freebies", label: FREEBIES.map((f, i) => (i ? f.label.toLowerCase() : f.label)).join(", "), amount: "Free" })
   const total = lines.reduce((sum, l) => sum + (typeof l.amount === "number" ? l.amount : 0), 0)
   return { lines, total }
 }

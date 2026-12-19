@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { stepSummary } from "@/prototype/summaries"
 import { STEPS } from "../FlowStepper"
-import { Freebies } from "../Freebies"
 import { Header } from "../Header"
 import { OrderSummary, TermsNote } from "../OrderSummary"
 import { STEP_COMPONENTS } from "../steps"
@@ -71,7 +70,6 @@ export function ColumbiaLayout({ step, data, set, errors, valid, isLast, onConti
         </div>
         <aside className="grid gap-5 lg:sticky lg:top-6">
           <OrderSummary data={data} step={step} isLast={isLast} onContinue={onContinue} onBack={() => {}} actions={false} />
-          <Freebies />
         </aside>
       </main>
     </div>

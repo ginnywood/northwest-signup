@@ -1,8 +1,9 @@
-import { useState, type ReactElement } from "react"
+import { useEffect, useState, type ReactElement } from "react"
 import { MessageSquare } from "lucide-react"
 import { Portal } from "@/portal/Portal"
 import { FAB_CLASS, PrototypeSettings } from "@/prototype/PrototypeSettings"
-import { useStoredVariant, VariantProvider, type Variant } from "@/prototype/variant"
+import { fillStep } from "@/prototype/sampleFill"
+import { useStoredFlag, useStoredVariant, VariantProvider, type Variant } from "@/prototype/variant"
 import { STEPS } from "./FlowStepper"
 import { AppleLayout } from "./layouts/AppleLayout"
 import { ColumbiaLayout } from "./layouts/ColumbiaLayout"
@@ -20,7 +21,7 @@ const LAYOUTS: Record<Variant, (p: LayoutProps) => ReactElement> = {
 }
 
 const STEP_FIELDS: (keyof FlowData)[][] = [
-  ["companyName", "stateCode", "einOption"],
+  ["companyName", "stateCode"],
   ["firstName", "lastName", "phone", "email", "password", "confirmPassword"],
   ["payFirstName", "payLastName", "cardNumber", "cardExpiry", "cardCvc", "billingAddress", "billingCity", "billingState", "billingZip"],
 ]
@@ -42,7 +43,6 @@ function validate(step: number, d: FlowData): Errors {
   if (step === 0) {
     need("companyName", "Enter company name")
     need("stateCode", "Select a state")
-    if (d.einEnabled && !d.einOption) e.einOption = "Select an option"
   }
   if (step === 1) {
     STEP_FIELDS[1].forEach((k) => need(k))
@@ -52,6 +52,7 @@ function validate(step: number, d: FlowData): Errors {
     if (d.confirmPassword && !passwordRulesMet("confirmPassword", d.password, d.confirmPassword)) e.confirmPassword = PASSWORD_RULES_ERROR
   }
   if (step === 2) {
+    if (d.einEnabled && !d.einOption) e.einOption = "Select an option"
     STEP_FIELDS[2].forEach((k) => need(k))
     if (d.cardExpiry && !validExpiry(d.cardExpiry)) e.cardExpiry = "Type a correct expiration date"
     need("billingState", "Select a state")
@@ -73,6 +74,14 @@ export function SignupFlow() {
   // The portal shows the order just placed, or the sample company when you click the logo.
   const [portalData, setPortalData] = useState<FlowData | null>(null)
   const [variant, setVariant] = useStoredVariant()
+  const [fillForm, setFillForm] = useStoredFlag("nw-prototype-fill")
+
+  // Prototype "Fill form": fill the empty fields on the screen you are on, and on each screen you go to.
+  useEffect(() => {
+    if (!fillForm || portalData) return
+    setData((d) => fillStep(step, d))
+    setErrors({})
+  }, [fillForm, step, portalData])
 
   // Payment name copies the Account name until the person edits it on the Payment step.
   const MIRROR: Partial<Record<keyof FlowData, keyof FlowData>> = { firstName: "payFirstName", lastName: "payLastName" }
@@ -128,7 +137,7 @@ export function SignupFlow() {
     window.scrollTo({ top: 0 })
   }
 
-  const settings = <PrototypeSettings variant={variant} onChange={setVariant} />
+  const settings = <PrototypeSettings variant={variant} onChange={setVariant} fill={fillForm} onFillChange={setFillForm} />
 
   if (portalData) return <Portal data={portalData} onStartCompany={startCompany} settings={settings} />
 

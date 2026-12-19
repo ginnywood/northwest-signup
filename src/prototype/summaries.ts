@@ -7,14 +7,15 @@ export function stepSummary(step: number, d: FlowData): string[] {
   if (step === 0) {
     const entity = ENTITY_TYPES.find((e) => e.value === d.entityType)!
     const state = getState(d.stateCode)
-    const filing = state?.options.find((o) => o.id === d.filingOption)
-    return [
-      `${d.companyName.trim()} ${d.designator}`.trim(),
-      [entity.label, state?.name].filter(Boolean).join(", "),
-      [filing && `${filing.label} filing`, d.einEnabled && "EIN filing"].filter(Boolean).join(" · "),
-    ].filter(Boolean)
+    return [d.companyName.trim(), [entity.label, state?.name].filter(Boolean).join(", ")].filter(Boolean)
   }
   if (step === 1) return [`${d.firstName} ${d.lastName}`.trim(), d.email, d.phone].filter(Boolean)
+  const state = getState(d.stateCode)
+  const filing = state?.options.find((o) => o.id === d.filingOption)
   const last4 = d.cardNumber.replace(/\D/g, "").slice(-4)
-  return [last4 && `Card ending in ${last4}`, [d.billingCity, d.billingState].filter(Boolean).join(", ")].filter(Boolean)
+  return [
+    [filing && `${filing.label} filing`, d.einEnabled && "EIN filing"].filter(Boolean).join(" · "),
+    last4 && `Card ending in ${last4}`,
+    [d.billingCity, d.billingState].filter(Boolean).join(", "),
+  ].filter(Boolean) as string[]
 }

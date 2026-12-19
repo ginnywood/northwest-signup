@@ -1,49 +1,41 @@
-import { DESIGNATORS, EIN_OPTIONS } from "@/data/config"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { EIN_OPTIONS } from "@/data/config"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Combobox } from "@/components/ui/combobox"
 import { Checkbox } from "@/components/ui/checkbox"
+import { getState } from "@/data/states"
 import { usd } from "@/lib/utils"
-import { Field } from "../Field"
 import type { StepProps } from "../types"
 
-const MostCommon = () => (
-  <span className="text-[10px] font-semibold tracking-wide text-muted-foreground">Most popular</span>
-)
-
-export function NameSection({ data, set, errors }: StepProps) {
-  const designators = DESIGNATORS[data.entityType]
-  const name = data.companyName.trim()
+// Filing speed for the chosen state, as one bordered list: radio, name and timing on the left, price on the right.
+export function FilingSection({ data, set }: StepProps) {
+  const state = getState(data.stateCode)
+  if (!state) return null
   return (
-    <div className="grid gap-6">
-      <section>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="company" label="Company name" error={errors.companyName}>
-            <Input id="company" className="h-10" value={data.companyName} aria-invalid={!!errors.companyName} onChange={(e) => set("companyName", e.target.value)} />
-          </Field>
-          <Field id="designator" label="Designator">
-            <Combobox
-              id="designator"
-              value={data.designator}
-              onValueChange={(v) => set("designator", v)}
-              options={designators.map((d) => ({ value: d.value, label: d.value, suffix: d.mostCommon ? <MostCommon /> : undefined }))}
-            />
-          </Field>
-        </div>
-      </section>
-
-      {name && (
-        <Alert variant="info">
-          <AlertTitle className="text-xs font-normal">The state records will show this name:</AlertTitle>
-          <AlertDescription>
-            <p className="text-lg font-bold text-foreground">{name} {data.designator}</p>
-          </AlertDescription>
-        </Alert>
-      )}
-    </div>
+    <section>
+      <h3 id="filing-label" className="mb-3 text-base font-bold tracking-tight">{state.name} filing</h3>
+      <RadioGroup
+        value={data.filingOption}
+        aria-labelledby="filing-label"
+        onValueChange={(v) => set("filingOption", v as "standard" | "expedited")}
+        className="gap-0 overflow-hidden rounded-xl border bg-card"
+      >
+        {state.options.map((o) => (
+          <Label
+            key={o.id}
+            htmlFor={`filing-${o.id}`}
+            className="flex cursor-pointer items-start gap-4 border-b px-5 py-4 font-normal last:border-b-0 has-[[data-state=checked]]:bg-accent has-[[data-state=checked]]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-foreground)_45%,transparent)]"
+          >
+            <RadioGroupItem id={`filing-${o.id}`} value={o.id} className="mt-0.5 size-5" />
+            <span className="grid flex-1 gap-1">
+              <span className="text-base font-semibold">{o.label}</span>
+              <span className="text-sm text-muted-foreground">{o.processing}</span>
+            </span>
+            <span className="text-base font-semibold">{usd(o.fee)}</span>
+          </Label>
+        ))}
+      </RadioGroup>
+    </section>
   )
 }
 

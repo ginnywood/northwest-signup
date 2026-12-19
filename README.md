@@ -21,6 +21,8 @@ npm run dev
 
 ## Prototype settings
 The **Prototype** button next to **Ask Mark** (lower right) switches the signup between four checkout styles. The choice is kept in this browser.
+
+**Fill form** (top of Prototype settings) fills the empty fields on each screen with sample info (`src/prototype/sampleFill.ts`), so you can click straight through. Fields you typed are left as they are.
 - **Northwest**: the stepper, with the order summary and buttons on the right.
 - **Columbia**: no stepper. Numbered sections open one at a time; Continue sits at the end of the open section; finished sections show a recap and Edit. Smaller logo.
 - **Apple**: an all-white page, one left-aligned column, no stepper. The order summary is collapsed above the main button. Labels sit inside the fields.
