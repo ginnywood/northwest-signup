@@ -9,14 +9,15 @@ import type { StepProps } from "../types"
 import { cn } from "@/lib/utils"
 import { useVariant } from "@/prototype/variant"
 
-// One radio option row (Combo filing screen): radio, name with an optional description, price on the right.
+// One radio option box (Combo filing screen): light border that stays the same when selected; radio,
+// name with an optional hint, price on the right.
 function OptionRow({ id, value, title, description, price }: { id: string; value: string; title: string; description?: string; price: string }) {
   return (
-    <Label htmlFor={id} className="flex cursor-pointer items-start gap-3 font-normal">
+    <Label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/50 px-4 py-3 font-normal">
       <RadioGroupItem id={id} value={value} className="mt-0.5" />
-      <span className="grid flex-1 gap-0.5">
-        <span className="text-sm">{title}</span>
-        {description && <span className="text-xs text-muted-foreground">{description}</span>}
+      <span className="flex-1">
+        <span className="block text-sm">{title}</span>
+        {description && <span className="mt-1 block text-xs text-muted-foreground">{description}</span>}
       </span>
       <span className="text-sm tabular-nums">{price}</span>
     </Label>
@@ -37,7 +38,7 @@ export function FilingSection({ data, set }: StepProps) {
         value={data.filingOption}
         aria-label={`${state.name} filing`}
         onValueChange={(v) => set("filingOption", v as "standard" | "expedited")}
-        className="gap-3"
+        className="gap-2"
       >
         {state.options.map((o) => (
           <OptionRow key={o.id} id={`filing-${o.id}`} value={o.id} title={o.label} description={o.processing} price={usd(o.fee)} />
@@ -105,7 +106,7 @@ export function EinSection({ data, set, errors }: StepProps) {
         )}
         {data.einEnabled && (
         <RadioGroup
-          className={combo ? "mt-3 gap-3" : "mt-4"}
+          className={combo ? "mt-3 gap-2" : "mt-4"}
           value={data.einOption}
           onValueChange={(v) => set("einOption", v as "ssn" | "no-ssn")}
         >

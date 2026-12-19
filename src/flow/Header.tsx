@@ -7,7 +7,7 @@ import { BRAND, SUPPORT_PHONE } from "@/data/config"
 export function Header({ onLogoClick, compact, minimal }: { onLogoClick: () => void; compact?: boolean; minimal?: boolean }) {
   return (
     <header className={minimal ? "" : "border-b bg-muted/60"}>
-      <div className={`mx-auto flex ${compact ? "h-14" : "h-20"} ${minimal ? "max-w-[640px]" : "max-w-6xl"} items-center justify-between px-6`}>
+      <div className={`mx-auto flex ${compact ? "h-14" : "h-20"} ${minimal ? "max-w-[576px]" : "max-w-6xl"} items-center justify-between px-6`}>
         <a
           href="#"
           aria-label={`${BRAND} account home`}

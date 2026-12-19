@@ -4,6 +4,15 @@ import { Header } from "../Header"
 import { CollapsibleSummary } from "../CollapsibleSummary"
 import { TermsNote } from "../OrderSummary"
 import type { LayoutProps } from "./types"
+import type { FlowData } from "../types"
+import { getState } from "@/data/states"
+
+// The Filing step is titled with the state, such as "Washington filing".
+function stepTitle(steps: LayoutProps["steps"], i: number, data: FlowData) {
+  const s = steps[i]
+  const state = getState(data.stateCode)
+  return s.id === "filing" && state ? `${state.name} filing` : s.title
+}
 
 // Combo style: one section at a time (no previews of the other steps), no stepper,
 // lighter field borders without shadows, and one narrow centered column. The order summary is collapsed
@@ -12,10 +21,12 @@ export function ComboLayout({ steps, step, data, set, errors, isLast, onContinue
   return (
     <div className="min-h-screen bg-white [&_[data-slot=input]]:border-border [&_[data-slot=input]]:shadow-none [&_[role=combobox]]:border-border [&_[role=combobox]]:shadow-none">
       <Header onLogoClick={onLogoClick} compact minimal />
-      <main className="mx-auto max-w-[640px] px-6 pt-4 pb-24">
-        <h1 className="text-2xl font-bold tracking-tight">Start a company</h1>
+      <main className="mx-auto max-w-[576px] px-6 pt-4 pb-24">
+        <h1 className="text-[1.65rem] font-bold tracking-tight">Start a company</h1>
         {(() => {
-          const { id, title, Component } = steps[step]
+          const { id, Component } = steps[step]
+          const title = stepTitle(steps, step, data)
+          const next = step + 1 < steps.length ? stepTitle(steps, step + 1, data) : ""
           return (
             <section key={id} className="mt-8" aria-labelledby={`combo-${id}`}>
               <h2 id={`combo-${id}`} className="mb-6 text-xl font-bold tracking-tight">{title}</h2>
@@ -23,13 +34,13 @@ export function ComboLayout({ steps, step, data, set, errors, isLast, onContinue
               <CollapsibleSummary data={data} className="mt-8" />
               <div className="mt-6 flex items-center justify-between gap-4">
                 {step > 0 ? (
-                  <Button variant="ghost" size="lg" className="-ml-3 h-11 px-3 font-semibold" onClick={onBack}>
-                    <ChevronLeft className="size-4" />
+                  <Button variant="ghost" size="lg" className="h-11 px-0! font-semibold hover:bg-transparent hover:text-foreground/70" onClick={onBack}>
+                    <ChevronLeft className="-ml-1.5 size-4" />
                     Back
                   </Button>
                 ) : <span />}
                 <Button size="lg" className="h-11 w-fit px-6 font-semibold" onClick={onContinue}>
-                  {isLast ? "Place order" : `Continue to ${steps[step + 1].title.toLowerCase()}`}
+                  {isLast ? "Place order" : `Continue to ${steps[step + 1].id === "filing" && next !== "Filing" ? next : next.toLowerCase()}`}
                 </Button>
               </div>
               {isLast && <div className="mt-3 text-right"><TermsNote /></div>}

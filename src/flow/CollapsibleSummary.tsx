@@ -7,7 +7,8 @@ import type { FlowData } from "./types"
 
 // Order summary collapsed behind a "Show order summary: $total" row, as in Apple's checkout.
 // Used by the Apple and Combo styles, above the main button. Combo leaves out the free items,
-// lists the registered agent last, and has no lines above the row or before Total.
+// lists the registered agent last, names the lines "<State> filing" and "EIN number", and has no lines above
+// the row or before Total.
 export function CollapsibleSummary({ data, className }: { data: FlowData; className?: string }) {
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -16,7 +17,9 @@ export function CollapsibleSummary({ data, className }: { data: FlowData; classN
   const lines = !summary
     ? []
     : combo
-      ? [...summary.lines.filter((l) => l.id !== "freebies" && l.id !== "agent"), ...summary.lines.filter((l) => l.id === "agent")]
+      ? [...summary.lines.filter((l) => l.id !== "freebies" && l.id !== "agent"), ...summary.lines.filter((l) => l.id === "agent")].map((l) =>
+          l.id === "state" ? { ...l, label: l.label.replace(/ state fee$/, " filing") } : l.id === "ein" ? { ...l, label: "EIN number" } : l
+        )
       : summary.lines
   return (
     <div className={cn(!combo && "border-t pt-5", className)}>

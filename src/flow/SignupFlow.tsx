@@ -86,7 +86,8 @@ export function SignupFlow() {
   useEffect(() => {
     if (variant !== "combo" || einDefaulted.current) return
     einDefaulted.current = true
-    setData((d) => (d.einEnabled ? d : { ...d, einEnabled: true, einOption: "ssn" }))
+    // Combo: EIN on by default, and no state chosen for the person.
+    setData((d) => ({ ...d, ...(d.einEnabled ? {} : { einEnabled: true, einOption: "ssn" }), ...(d.stateCode === initialData.stateCode && !d.companyName ? { stateCode: "" } : {}) }))
   }, [variant, data])
 
   // Styles have different numbers of steps: keep the current step in range after a style change.
