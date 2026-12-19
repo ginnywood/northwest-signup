@@ -27,6 +27,7 @@ type Props = {
   contentClassName?: string
   "aria-invalid"?: boolean
   "aria-label"?: string
+  tabIndex?: number
 }
 
 const TYPEAHEAD_RESET_MS = 700

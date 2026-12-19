@@ -70,13 +70,14 @@ export function AccountStep({ data, set, errors }: StepProps) {
             <div className="relative">
               <Input id="phone" type="tel" className="h-10 pr-20" autoComplete="tel-national" value={data.phone} aria-invalid={!!errors.phone} placeholder="(555) 555-5555" onChange={(e) => set("phone", formatPhone(e.target.value))} />
               <div className="absolute inset-y-1 right-1 flex items-center [&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:py-0! [&_[role=combobox]]:text-base [&_[role=combobox]]:leading-none [&_[role=combobox]]:shadow-none">
-                <Combobox aria-label="Country code" value={phoneCountry} onValueChange={setPhoneCountry} options={PHONE_COUNTRIES_INSIDE} className="w-auto" contentClassName="w-60" />
+                <Combobox aria-label="Country code" tabIndex={-1} value={phoneCountry} onValueChange={setPhoneCountry} options={PHONE_COUNTRIES_INSIDE} className="w-auto" contentClassName="w-60" />
               </div>
             </div>
           ) : (
           <div className="flex">
             <Combobox
               aria-label="Country code"
+              tabIndex={-1}
               value={phoneCountry}
               onValueChange={setPhoneCountry}
               options={PHONE_COUNTRIES}

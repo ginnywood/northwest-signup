@@ -71,3 +71,11 @@
 
 /* Combo and the client portal set this on <html> so the floating buttons and popovers use it too */
 html.font-apple body { font-family: var(--font-apple); }
+
+/* Text typed or chosen in a field is black (labels and headings keep the navy foreground) */
+@layer base {
+  [data-slot="input"],
+  [role="combobox"]:not([data-placeholder]) {
+    color: oklch(0.145 0 0);
+  }
+}
