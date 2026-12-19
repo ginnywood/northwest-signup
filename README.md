@@ -27,8 +27,9 @@ The **Prototype** button next to **Ask Mark** (lower right) switches the signup 
 - **Columbia**: no stepper. Numbered sections open one at a time; Continue sits at the end of the open section; finished sections show a recap and Edit. Smaller logo.
 - **Apple**: an all-white page, one left-aligned column, no stepper. The order summary is collapsed above the main button. Labels sit inside the fields.
 - **Shopify**: form on the left, grey summary pane on the right (item tiles, discount code, totals). No breadcrumbs: finished steps collapse into a recap box with Change links, later steps show as collapsed rows. Card and billing fields are nested in boxes; the phone country selector is on the right of the field. Return link on the left, main button on the right.
+- **Combo**: Columbia's sections without numbers or recaps, a dot stepper under a plain header, and its own Filing step (filing speed and EIN) before Payment. One narrow centered column: company fields stack full width, the order summary is collapsed at the end of the open section (Apple treatment, each free item on its own line), and the button hugs its label. Fields have lighter borders and no shadows. Help replaces Ask Mark and holds the phone number.
 
-Code: `src/prototype/` (setting, button, recaps) and `src/flow/layouts/` (one file per style). All styles share the same steps in `src/flow/steps/` and the same validation in `SignupFlow.tsx`.
+Code: `src/prototype/` (setting, button, recaps) and `src/flow/layouts/` (one file per style). Each style gets its steps from `stepsFor()` in `src/flow/steps/index.ts`; they share the same step components and the same validation in `SignupFlow.tsx`.
 
 ## Fidelity notes
 - The steps mirror the live flow's fields, options, copy and pricing as of Dec 15, 2026.

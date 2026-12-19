@@ -7,7 +7,7 @@ import { Combobox } from "@/components/ui/combobox"
 import { CardLogos, type Brand } from "../CardLogos"
 import { Field, NestBox } from "../Field"
 import { cn } from "@/lib/utils"
-import { usesFloatingLabels, useVariant } from "@/prototype/variant"
+import { hasFilingStep, usesFloatingLabels, useVariant } from "@/prototype/variant"
 import type { StepProps } from "../types"
 import { EinSection, FilingSection } from "./CompanySections"
 
@@ -70,8 +70,12 @@ export function PaymentStep(props: StepProps) {
   const pair = shopify ? "grid gap-3 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2"
   return (
     <div className={shopify ? "grid gap-6" : "grid gap-8"}>
-      <FilingSection {...props} />
-      <EinSection {...props} />
+      {!hasFilingStep(variant) && (
+        <>
+          <FilingSection {...props} />
+          <EinSection {...props} />
+        </>
+      )}
 
       <NestBox title={shopify ? "Credit card" : "Card"} aside={shopify ? <CardLogos /> : undefined}>
           <div className={pair}>

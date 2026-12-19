@@ -2,24 +2,22 @@ import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { stepSummary } from "@/prototype/summaries"
-import { STEPS } from "../FlowStepper"
 import { Header } from "../Header"
 import { OrderSummary, TermsNote } from "../OrderSummary"
-import { STEP_COMPONENTS } from "../steps"
 import type { LayoutProps } from "./types"
 
 // Columbia style: no stepper. Each step is a numbered section that opens one at a time.
 // The Continue button sits at the end of the open section. Finished sections show a short recap and Edit.
-export function ColumbiaLayout({ step, data, set, errors, valid, isLast, onContinue, selectStep, onLogoClick }: LayoutProps) {
+export function ColumbiaLayout({ steps, step, data, set, errors, valid, isLast, onContinue, selectStep, onLogoClick }: LayoutProps) {
   return (
     <div className="min-h-screen">
       <Header onLogoClick={onLogoClick} compact />
       <main className="mx-auto grid max-w-6xl items-start gap-5 px-6 py-8 pb-24 lg:grid-cols-[1fr_340px]">
         <div className="grid gap-3">
-          {STEPS.map((title, i) => {
+          {steps.map(({ title }, i) => {
             const open = i === step
             const done = !open && valid.slice(0, i + 1).every(Boolean)
-            const StepComponent = STEP_COMPONENTS[i]
+            const StepComponent = steps[i].Component
             const number = (
               <span
                 className={cn(
@@ -50,7 +48,7 @@ export function ColumbiaLayout({ step, data, set, errors, valid, isLast, onConti
                 )}
                 {!open && done && (
                   <div className="-mt-2 grid gap-0.5 px-6 pb-5 pl-16 text-sm text-muted-foreground sm:pr-8 sm:pl-[4.5rem]">
-                    {stepSummary(i, data).map((line) => <p key={line}>{line}</p>)}
+                    {stepSummary(steps[i].id, data).map((line) => <p key={line}>{line}</p>)}
                   </div>
                 )}
                 {open && (
@@ -58,7 +56,7 @@ export function ColumbiaLayout({ step, data, set, errors, valid, isLast, onConti
                     <StepComponent data={data} set={set} errors={errors} />
                     <div className="mt-8 grid gap-3 sm:max-w-sm">
                       <Button size="lg" className="h-12 font-semibold" onClick={onContinue}>
-                        {isLast ? "Place order" : `Continue to ${STEPS[i + 1].toLowerCase()}`}
+                        {isLast ? "Place order" : `Continue to ${steps[i + 1].title.toLowerCase()}`}
                       </Button>
                       {isLast && <TermsNote />}
                     </div>

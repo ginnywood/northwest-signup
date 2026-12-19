@@ -6,9 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { usd } from "@/lib/utils"
 import { stepSummary } from "@/prototype/summaries"
-import { STEPS } from "../FlowStepper"
 import { computeLines, TermsNote } from "../OrderSummary"
-import { STEP_COMPONENTS } from "../steps"
 import type { LayoutProps } from "./types"
 
 const LINE_ICONS = { package: Building2, agent: ShieldCheck, state: Landmark, ein: FileText, freebies: Gift }
@@ -62,8 +60,8 @@ function SummaryPane({ data }: { data: LayoutProps["data"] }) {
 // Shopify style: form on the left, grey summary pane on the right. No breadcrumbs.
 // Finished steps collapse into a recap box with Change links; later steps show as collapsed rows.
 // The main button sits at the end of the form on the right, with a Return link on the left.
-export function ShopifyLayout({ step, data, set, errors, isLast, onContinue, onBack, selectStep, onLogoClick }: LayoutProps) {
-  const StepComponent = STEP_COMPONENTS[step]
+export function ShopifyLayout({ steps, step, data, set, errors, isLast, onContinue, onBack, selectStep, onLogoClick }: LayoutProps) {
+  const StepComponent = steps[step].Component
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <div className="bg-white lg:flex lg:justify-end">
@@ -87,10 +85,10 @@ export function ShopifyLayout({ step, data, set, errors, isLast, onContinue, onB
 
           {step > 0 && (
             <div className="mb-8 divide-y rounded-lg border text-sm" aria-label="Finished steps">
-              {STEPS.slice(0, step).map((title, i) => (
+              {steps.slice(0, step).map(({ title }, i) => (
                 <div key={title} className="flex items-start gap-4 px-4 py-3">
                   <span className="w-20 shrink-0 text-muted-foreground">{title}</span>
-                  <span className="min-w-0 flex-1">{stepSummary(i, data).join(" · ")}</span>
+                  <span className="min-w-0 flex-1">{stepSummary(steps[i].id, data).join(" · ")}</span>
                   <button className="text-link shrink-0 text-xs hover:underline" onClick={() => selectStep(i)}>
                     Change<span className="sr-only"> {title.toLowerCase()}</span>
                   </button>
@@ -100,24 +98,24 @@ export function ShopifyLayout({ step, data, set, errors, isLast, onContinue, onB
           )}
 
           <section aria-labelledby="shopify-step">
-            <h2 id="shopify-step" className="mb-4 text-xl font-semibold">{STEPS[step]}</h2>
+            <h2 id="shopify-step" className="mb-4 text-xl font-semibold">{steps[step].title}</h2>
             <StepComponent data={data} set={set} errors={errors} />
             <div className="mt-8 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
               {step > 0 ? (
                 <button className="text-link flex items-center gap-1 text-sm hover:underline" onClick={onBack}>
-                  <ChevronLeft className="size-4" /> Return to {STEPS[step - 1].toLowerCase()}
+                  <ChevronLeft className="size-4" /> Return to {steps[step - 1].title.toLowerCase()}
                 </button>
               ) : (
                 <span />
               )}
               <Button className="h-12 px-6 font-semibold" onClick={onContinue}>
-                {isLast ? "Place order" : `Continue to ${STEPS[step + 1].toLowerCase()}`}
+                {isLast ? "Place order" : `Continue to ${steps[step + 1].title.toLowerCase()}`}
               </Button>
             </div>
             {isLast && <TermsNote className="mt-3 sm:text-right" />}
           </section>
 
-          {STEPS.slice(step + 1).map((title, k) => (
+          {steps.slice(step + 1).map(({ title }, k) => (
             <button
               key={title}
               className="mt-8 flex w-full items-center justify-between border-t pt-5 text-left text-xl font-semibold text-muted-foreground"

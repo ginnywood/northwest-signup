@@ -1,13 +1,14 @@
 import * as React from "react"
 
 // Checkout styles to compare in the prototype. Pick one with the Prototype settings button.
-export type Variant = "default" | "columbia" | "apple" | "shopify"
+export type Variant = "default" | "columbia" | "apple" | "shopify" | "combo"
 
 export const VARIANTS: { value: Variant; label: string; description: string }[] = [
   { value: "default", label: "Northwest", description: "Stepper, with the order summary on the right" },
   { value: "columbia", label: "Columbia", description: "Numbered sections that open one at a time" },
   { value: "apple", label: "Apple", description: "One white column, summary above the button" },
   { value: "shopify", label: "Shopify", description: "Summary pane on the right, nested fields" },
+  { value: "combo", label: "Combo", description: "Columbia sections with a dot stepper and a Filing step" },
 ]
 
 const STORAGE_KEY = "nw-prototype-variant"
@@ -15,6 +16,9 @@ const STORAGE_KEY = "nw-prototype-variant"
 const VariantContext = React.createContext<Variant>("default")
 export const VariantProvider = VariantContext.Provider
 export const useVariant = () => React.useContext(VariantContext)
+
+// Combo has its own Filing step; the other styles show filing speed and EIN at the top of Payment.
+export const hasFilingStep = (v: Variant) => v === "combo"
 
 // Apple and Shopify put the label inside the field box.
 export const usesFloatingLabels = (v: Variant) => v === "apple" || v === "shopify"
